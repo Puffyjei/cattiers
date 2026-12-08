@@ -185,6 +185,18 @@ h1{font-size:34px;line-height:1.1;margin:8px 0 7px;letter-spacing:-1.1px}
 .info-card h2{margin:0 0 10px;font-size:20px}
 .info-card p{color:#b8c5d6;line-height:1.6;margin:0 0 20px;white-space:pre-line}
 .info-actions{display:flex;justify-content:flex-end}
+
+.content-page{width:min(1000px,calc(100% - 36px));margin:42px auto 70px}
+.guide-hero{margin-bottom:24px;padding:28px;border:1px solid #293b52;border-radius:16px;background:radial-gradient(ellipse at 10% 0%,#31527a55,transparent 65%),#111a27}
+.guide-hero h1{margin-top:9px}.guide-card{margin:16px 0;padding:24px;border:1px solid #29394d;border-radius:14px;background:linear-gradient(145deg,#141f2d,#101722);box-shadow:var(--shadow)}
+.guide-card h2{margin:0 0 10px;font-size:20px}.guide-card p{color:#bdc9d8;line-height:1.7}.guide-muted{color:#8495aa!important;font-size:12px}
+.tier-ladder{display:flex;gap:8px;flex-wrap:wrap;margin:20px 0}.guide-table{max-width:420px;border:1px solid #2a394d;border-radius:10px;overflow:hidden}
+.guide-table>div{display:flex;justify-content:space-between;padding:10px 14px;border-bottom:1px solid #263244}.guide-table>div:first-child{background:#1b2a3d;color:#dce8f8}.guide-table>div:last-child{border:0}.guide-table b{font-variant-numeric:tabular-nums}
+.guide-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.guide-grid article{padding:14px;border:1px solid #2b3b50;border-radius:10px;background:#0d1622}.guide-grid h3{margin:0 0 5px}.guide-grid p{margin:0;font-size:12px}
+.steps{display:grid;gap:16px}.steps article{display:flex;gap:15px;align-items:flex-start}.steps article>span{flex:0 0 40px;height:40px;display:grid;place-items:center;border-radius:10px;background:#1a3454;color:#a9d0ff;font-weight:900}.steps h3{margin:0 0 4px;font-size:15px}.steps p{margin:0}
+.guide-list{padding-left:20px;color:#bdc9d8;line-height:1.8}.guide-list li{padding-left:4px;margin:4px 0}.guide-list code{background:#202d3d;padding:3px 6px;border-radius:5px;color:#e8f1ff}
+.guide-actions{display:flex;gap:10px;flex-wrap:wrap;margin:22px 0}.discord-card{display:flex;align-items:center;justify-content:space-between;gap:20px}.discord-link{white-space:nowrap;display:inline-block;text-decoration:none}.discord-card p{margin-bottom:0}
+@media(max-width:650px){.content-page{width:calc(100% - 24px);margin-top:24px}.guide-card{padding:17px}.guide-hero{padding:20px}.guide-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.discord-card{align-items:flex-start;flex-direction:column}}
 </style>
 </head>
 <body>
@@ -326,6 +338,37 @@ h1{font-size:34px;line-height:1.1;margin:8px 0 7px;letter-spacing:-1.1px}
   </section>
   <div class="footer"><span>CATTIERS • Independent Minecraft PvP rankings</span><span id="dataSource">Connecting to database...</span></div>
 </main>
+
+<main id="tierListPage" class="content-page" hidden>
+ <section class="guide-hero"><div class="eyebrow">CATTIERS COMPETITIVE SYSTEM</div><h1>Tier List</h1><p class="sub">How the CATTIERS ranking, tiers and points work.</p></section>
+ <section class="guide-card"><h2>Tier order</h2><p>CATTIERS has ten competitive tiers. <strong>HT</strong> means High Tier and <strong>LT</strong> means Low Tier. HT is the higher division within the same tier number.</p><div class="tier-ladder"><span class="tier ht1">HT1</span><span class="tier lt1">LT1</span><span class="tier ht2">HT2</span><span class="tier lt2">LT2</span><span class="tier ht3">HT3</span><span class="tier lt3">LT3</span><span class="tier ht4">HT4</span><span class="tier lt4">LT4</span><span class="tier ht5">HT5</span><span class="tier lt5">LT5</span><span class="tier unranked">UNRANKED</span></div><p class="guide-muted">HT1 is the highest tier; LT5 is the lowest ranked tier. UNRANKED means that no tier has been awarded in that mode.</p></section>
+ <section class="guide-card"><h2>Points per tier</h2><p>Each mode contributes points according to the player's current tier:</p><div class="guide-table"><div><strong>Tier</strong><strong>Points</strong></div><div><span>HT1</span><b>1,000</b></div><div><span>LT1</span><b>900</b></div><div><span>HT2</span><b>800</b></div><div><span>LT2</span><b>700</b></div><div><span>HT3</span><b>600</b></div><div><span>LT3</span><b>500</b></div><div><span>HT4</span><b>400</b></div><div><span>LT4</span><b>300</b></div><div><span>HT5</span><b>200</b></div><div><span>LT5</span><b>100</b></div><div><span>UNRANKED</span><b>0</b></div></div></section>
+ <section class="guide-card"><h2>Gamemodes</h2><p>Players are ranked separately in each supported mode:</p><div class="guide-grid"><article><h3>Sword</h3><p>Sword PvP tier.</p></article><article><h3>Crystal</h3><p>Crystal PvP tier.</p></article><article><h3>Axe</h3><p>Axe PvP tier.</p></article><article><h3>Mace</h3><p>Mace PvP tier.</p></article><article><h3>Potions</h3><p>Potions PvP tier.</p></article><article><h3>UHC</h3><p>UHC PvP tier.</p></article></div></section>
+ <section class="guide-card"><h2>Overall ranking</h2><p>Overall combines the points earned across the six gamemodes. A player can have a different tier in every mode, while their Overall position reflects their combined score. The leaderboard ranks players by points; equal scores are ordered alphabetically by Minecraft username.</p><p class="guide-muted">Searching or sorting the leaderboard does not change anyone's real rank. The displayed number always remains their position in the full ranking.</p></section>
+ <div class="guide-actions"><button class="admin-primary" onclick="navigatePage('rankings')">Back to Rankings</button><button class="admin-secondary" onclick="navigatePage('tier-testing')">How to get tested</button></div>
+</main>
+<main id="tierTestingPage" class="content-page" hidden>
+ <section class="guide-hero"><div class="eyebrow">GET YOUR OFFICIAL CATTIERS TIER</div><h1>Tier Testing</h1><p class="sub">Read the process before joining a testing queue.</p></section>
+ <section class="guide-card"><h2>How to get a tier</h2><div class="steps">
+  <article><span>01</span><div><h3>Create your CATTIERS account</h3><p>Register on the website with your Minecraft username, email, password and region. Use a password made for CATTIERS only. Never enter your Minecraft or Microsoft password.</p></div></article>
+  <article><span>02</span><div><h3>Connect your Discord</h3><p>Sign in to your CATTIERS account and use <strong>Connect Discord</strong>. Discord linking is required before joining a testing queue.</p></div></article>
+  <article><span>03</span><div><h3>Join a mode queue</h3><p>Join the CATTIERS Discord, open the queue channel for the gamemode you want and press <strong>JOIN QUEUE</strong>. Queues are controlled by CATTIERS TierTesters and may not always be open.</p></div></article>
+  <article><span>04</span><div><h3>Wait for your private ticket</h3><p>The queue is first-come, first-served. When it is your turn, the bot creates a private ticket for you and the testing staff. Stay available and follow the instructions in that ticket.</p></div></article>
+  <article><span>05</span><div><h3>Complete the test</h3><p>A TierTester will claim your ticket and run your test. The preferred testing server is <strong>mcpvp.club</strong>. Another server can be used if you and the tester agree beforehand.</p></div></article>
+  <article><span>06</span><div><h3>Receive your result</h3><p>The tester records the awarded tier. Your player profile and rankings update from the CATTIERS database, and the result is announced in the Discord results channel.</p></div></article>
+ </div></section>
+ <section class="guide-card"><h2>Queue rules</h2><ul class="guide-list">
+  <li>Only join a queue when you are ready and able to complete the test.</li>
+  <li>You may leave a waiting queue with <code>/leave &lt;gamemode&gt;</code> in the bot-commands channel.</li>
+  <li>Once your private ticket is active and testing has started, you cannot leave through the queue command. Speak to the tester if there is a genuine issue.</li>
+  <li>Do not spam queue buttons, join multiple queues to reserve places, impersonate another player, pressure testers or manipulate results.</li>
+  <li>Cheating, unfair advantages, harassment and disruptive behaviour are not allowed.</li>
+  <li>The platform supports Sword, Crystal, Axe, Mace, Potions and UHC. Check Discord for which mode queues are currently open.</li>
+ </ul></section>
+ <section class="guide-card"><h2>For TierTesters</h2><p>Authorized TierTesters manage queue availability, claim private tickets, evaluate players and submit the final tier. The result is recorded with the mode, previous tier, awarded tier and tester so the player's history and public ranking can be updated.</p></section>
+ <section class="guide-card discord-card"><div><div class="eyebrow">JOIN THE COMMUNITY</div><h2>CATTIERS Discord</h2><p>Join the server to link up, see open queues, receive your private test ticket and check announced results.</p></div><a class="admin-primary discord-link" href="https://discord.gg/nZNDhFdpv" target="_blank" rel="noopener noreferrer">Join Discord ↗</a></section>
+ <div class="guide-actions"><button class="admin-primary" onclick="navigatePage('rankings')">Back to Rankings</button><button class="admin-secondary" onclick="navigatePage('tier-list')">View Tier List</button></div>
+</main>
 <div class="info-modal" id="infoModal" role="dialog" aria-modal="true" aria-labelledby="infoModalTitle" aria-hidden="true">
   <section class="info-card">
     <h2 id="infoModalTitle">Information</h2>
@@ -442,6 +485,17 @@ document.getElementById("sort").addEventListener("change",render);
 document.getElementById("infoModalClose").addEventListener("click",closeInfo);
 document.getElementById("infoModal").addEventListener("click",event=>{if(event.target.id==="infoModal")closeInfo()});
 document.addEventListener("keydown",event=>{if(event.key==="Escape")closeInfo()});
+
+function navigatePage(page){
+ const pages={rankings:document.getElementById("rankings"),"tier-list":document.getElementById("tierListPage"),"tier-testing":document.getElementById("tierTestingPage")};
+ Object.entries(pages).forEach(([key,element])=>{if(element)element.hidden=key!==page});
+ document.querySelectorAll(".navlinks a").forEach(link=>link.classList.toggle("active",link.dataset.page===page));
+ window.scrollTo({top:0,behavior:"smooth"});
+ const hash=page==="rankings"?"#rankings":"#"+page;
+ if(location.hash!==hash)history.replaceState(null,"",hash);
+}
+document.querySelectorAll(".navlinks a").forEach(link=>{const href=link.getAttribute("href");link.dataset.page=href==="#rankings"?"rankings":href==="#tier-list"?"tier-list":"tier-testing"});
+window.addEventListener("hashchange",()=>navigatePage(location.hash==="#tier-list"?"tier-list":location.hash==="#tier-testing"?"tier-testing":"rankings"));
 function showInfo(title,msg){
  const modal=document.getElementById("infoModal");
  document.getElementById("infoModalTitle").textContent=title;
