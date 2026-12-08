@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>CATTIERS — Minecraft PvP Rankings</title>
-<link rel="icon" href="/favicon.ico" sizes="any">
-<link rel="icon" type="image/png" href="/cattiers-favicon.png">
+<!-- CATTIERS favicon uses the new cat mark -->
+<link rel="icon" type="image/png" sizes="128x128" href="/cattiers-favicon.png">
 <style>
 :root{
   --bg:#0b0f16;--panel:#111824;--panel2:#151f2d;--line:#263244;
@@ -97,7 +97,7 @@ h1{font-size:34px;line-height:1.1;margin:8px 0 7px;letter-spacing:-1.1px}
  .tablehead.single,.player.single{grid-template-columns:34px minmax(125px,1fr) 55px 70px}
  .tablehead.overall-head{grid-template-columns:34px minmax(125px,1fr) repeat(6,48px) 65px}
  .tablehead.overall-head,.player:not(.single){min-width:650px}
- .skin{width:34px;height:34px}.person{gap:8px}.username{font-size:12px}
+ .skin{width:44px;height:52px}.person{gap:8px}.username{font-size:12px}
  .tier{min-width:39px;font-size:10px}.rank{font-size:12px}
 }
 
@@ -369,13 +369,6 @@ h1{font-size:34px;line-height:1.1;margin:8px 0 7px;letter-spacing:-1.1px}
  <section class="guide-card discord-card"><div><div class="eyebrow">JOIN THE COMMUNITY</div><h2>CATTIERS Discord</h2><p>Join the server to link up, see open queues, receive your private test ticket and check announced results.</p></div><a class="admin-primary discord-link" href="https://discord.gg/nZNDhFdpv" target="_blank" rel="noopener noreferrer">Join Discord ↗</a></section>
  <div class="guide-actions"><button class="admin-primary" onclick="navigatePage('rankings')">Back to Rankings</button><button class="admin-secondary" onclick="navigatePage('tier-list')">View Tier List</button></div>
 </main>
-<div class="info-modal" id="infoModal" role="dialog" aria-modal="true" aria-labelledby="infoModalTitle" aria-hidden="true">
-  <section class="info-card">
-    <h2 id="infoModalTitle">Information</h2>
-    <p id="infoModalMessage"></p>
-    <div class="info-actions"><button class="admin-primary" id="infoModalClose" type="button">Close</button></div>
-  </section>
-</div>
 <script>
 // CATTIERS public database connection.
 // The publishable key is intended for browser use; never put a secret/service_role key here.
@@ -439,7 +432,7 @@ function render(){
    if(mode==="Overall"){
      return `<div class="player"><div class="rank ${rank<=3?"top":""}">${rank}</div>${playerCell}${GAMEMODES.map(m=>`<div>${tierEmblem(m,p[`${MODE_KEYS[m]}_tier`])}</div>`).join("")}<div class="points overall">${points.toLocaleString("en-US")}</div></div>`;
    }
-   return `<div class="player single"><div class="rank ${i<3?"top":""}">${i+1}</div>${playerCell}<div>${tierEmblem(mode,tier||"UNRANKED")}</div><div class="points">${points.toLocaleString("en-US")}</div></div>`;
+   return `<div class="player single"><div class="rank ${rank<=3?"top":""}">${rank}</div>${playerCell}<div>${tierEmblem(mode,tier||"UNRANKED")}</div><div class="points">${points.toLocaleString("en-US")}</div></div>`;
  }).join("");
 }
 async function loadPlayers(){
@@ -482,9 +475,6 @@ document.querySelectorAll(".mode").forEach(b=>b.addEventListener("click",()=>{
 }));
 document.getElementById("search").addEventListener("input",render);
 document.getElementById("sort").addEventListener("change",render);
-document.getElementById("infoModalClose").addEventListener("click",closeInfo);
-document.getElementById("infoModal").addEventListener("click",event=>{if(event.target.id==="infoModal")closeInfo()});
-document.addEventListener("keydown",event=>{if(event.key==="Escape")closeInfo()});
 
 function navigatePage(page){
  const pages={rankings:document.getElementById("rankings"),"tier-list":document.getElementById("tierListPage"),"tier-testing":document.getElementById("tierTestingPage")};
@@ -496,19 +486,7 @@ function navigatePage(page){
 }
 document.querySelectorAll(".navlinks a").forEach(link=>{const href=link.getAttribute("href");link.dataset.page=href==="#rankings"?"rankings":href==="#tier-list"?"tier-list":"tier-testing"});
 window.addEventListener("hashchange",()=>navigatePage(location.hash==="#tier-list"?"tier-list":location.hash==="#tier-testing"?"tier-testing":"rankings"));
-function showInfo(title,msg){
- const modal=document.getElementById("infoModal");
- document.getElementById("infoModalTitle").textContent=title;
- document.getElementById("infoModalMessage").textContent=msg;
- modal.classList.add("open");
- modal.setAttribute("aria-hidden","false");
- document.getElementById("infoModalClose").focus();
-}
-function closeInfo(){
- const modal=document.getElementById("infoModal");
- modal.classList.remove("open");
- modal.setAttribute("aria-hidden","true");
-}
+navigatePage(location.hash==="#tier-list"?"tier-list":location.hash==="#tier-testing"?"tier-testing":"rankings");
 
 async function openProfile(playerId) {
   const modal = document.getElementById("profileModal");
