@@ -395,7 +395,7 @@ let mode="Overall";
 let players=[];
 const rows=document.getElementById("rows");
 const head=document.getElementById("tablehead");
- const bust=name=>`https://render.crafty.gg/3d/bust/${encodeURIComponent(name)}`;
+ const bust=name=>`https://render.crafty.gg/3d/bust/${encodeURIComponent(name)}?size=128`;
 const bustFallback=name=>`https://render.crafty.gg/3d/full/${encodeURIComponent(name)}?width=180&height=240`;
 const escapeHtml=value=>String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
 
@@ -428,7 +428,7 @@ function render(){
    const tier=mode==="Overall"?null:p[`${MODE_KEYS[mode]}_tier`];
    const name=escapeHtml(p.name);
    const avatarName=encodeURIComponent(p.name);
-   const playerCell=`<button class="profile-link" type="button" onclick="openProfile('${p.id}')"><div class="person"><img class="skin" src="${bust(p.name)}" alt="${name} 3D bust" loading="lazy" referrerpolicy="no-referrer" decoding="async" onerror="this.onerror=null;this.src='${bustFallback(p.name)}'"><div style="min-width:0"><div class="username">${name}</div><div class="meta">View player profile ↗</div></div></div></button>`;
+   const playerCell=`<button class="profile-link" type="button" onclick="openProfile('${p.id}')"><div class="person"><img class="skin" src="${bust(p.name)}" alt="${name} 3D bust" decoding="async" onerror="this.onerror=null;this.src='${bustFallback(p.name)}'"><div style="min-width:0"><div class="username">${name}</div><div class="meta">View player profile ↗</div></div></div></button>`;
    if(mode==="Overall"){
      return `<div class="player"><div class="rank ${rank<=3?"top":""}">${rank}</div>${playerCell}${GAMEMODES.map(m=>`<div>${tierEmblem(m,p[`${MODE_KEYS[m]}_tier`])}</div>`).join("")}<div class="points overall">${points.toLocaleString("en-US")}</div></div>`;
    }
@@ -533,7 +533,7 @@ async function openProfile(playerId) {
     content.className = "";
     content.innerHTML = `
       <div class="profile-top">
-        <img class="profile-avatar" src="${avatarUrl}" alt="${escapeHtml(p.minecraft_username)} skin" referrerpolicy="no-referrer" decoding="async" onerror="this.onerror=null;this.src='${bustFallback(p.minecraft_username)}'">
+        <img class="profile-avatar" src="${avatarUrl}" alt="${escapeHtml(p.minecraft_username)} skin" decoding="async" onerror="this.onerror=null;this.src='${bustFallback(p.minecraft_username)}'">
         <div><div class="profile-label">CATTIERS player profile</div><div class="profile-name">${escapeHtml(p.minecraft_username)}</div><div class="profile-sub">Minecraft player · ${escapeHtml(p.region || "Region not specified")}</div></div>
         <button class="profile-close" type="button" onclick="closeProfile()">Close ✕</button>
       </div>
