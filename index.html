@@ -475,7 +475,7 @@ async function loadPlayers(){
  }
 }
 document.querySelectorAll(".mode").forEach(button => {
- if(button.dataset.mode !== "Overall") button.innerHTML = `${modeIcon(button.dataset.mode)}<span>${button.dataset.mode}</span>`;
+ if(button.dataset.mode !== "Overall") button.innerHTML = `${modeIcon(button.dataset.mode)}<span>${modeLabel(button.dataset.mode)}</span>`;
 });
 document.querySelectorAll(".mode").forEach(b=>b.addEventListener("click",()=>{
  document.querySelectorAll(".mode").forEach(x=>x.classList.remove("active"));
