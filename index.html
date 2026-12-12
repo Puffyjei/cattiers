@@ -399,7 +399,7 @@ function modeIcon(modeName,small=false){
  return src?`<img src="${src}" alt="${escapeHtml(modeName)} icon">`:`<span class="mode-emoji" role="img" aria-label="${escapeHtml(modeName)}">${MODE_EMOJI[modeName]||"◆"}</span>`;
 }
 function modeHeader(modeName){return `<div class="mode-header" title="${escapeHtml(modeLabel(modeName))}">${modeIcon(modeName)}</div>`;}
-function tierEmblem(modeName,tier){return `<div class="tier-emblem">${modeIcon(modeName,true)}<span class="${tierClass(tier)}">${tier==="UNRANKED"?"UNRANKED":tier}</span></div>`;}
+function tierEmblem(modeName,tier){return `<div class="tier-emblem">${modeIcon(modeName,true)}<span class="${tierClass(tier)}">${tier==="UNRANKED"?"-":tier}</span></div>`;}
 
 let mode="Overall";
 let players=[];
