@@ -199,6 +199,92 @@ h1{font-size:34px;line-height:1.1;margin:8px 0 7px;letter-spacing:-1.1px}
 .guide-list{padding-left:20px;color:#bdc9d8;line-height:1.8}.guide-list li{padding-left:4px;margin:4px 0}.guide-list code{background:#202d3d;padding:3px 6px;border-radius:5px;color:#e8f1ff}
 .guide-actions{display:flex;gap:10px;flex-wrap:wrap;margin:22px 0}.discord-card{display:flex;align-items:center;justify-content:space-between;gap:20px}.discord-link{white-space:nowrap;display:inline-block;text-decoration:none}.discord-card p{margin-bottom:0}
 @media(max-width:650px){.content-page{width:calc(100% - 24px);margin-top:24px}.guide-card{padding:17px}.guide-hero{padding:20px}.guide-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.discord-card{align-items:flex-start;flex-direction:column}}
+
+/* Mobile layout: no sideways scrolling and denser information cards */
+@media(max-width:590px){
+  html,body{max-width:100%;overflow-x:hidden}
+  .topbar{height:54px}
+  .nav{width:calc(100% - 18px);gap:8px;justify-content:space-between}
+  .brand-logo{width:104px;max-height:34px}
+  .navlinks{gap:7px;min-width:0}
+  .navlinks a{height:54px;font-size:10px;white-space:nowrap}
+  main{width:calc(100% - 18px);margin:16px auto 28px}
+  .hero{gap:8px;margin-bottom:12px}
+  .hero-brand{width:min(190px,65vw);margin-bottom:6px}
+  h1{font-size:24px;margin:5px 0}
+  .sub{font-size:11px}
+  .online{font-size:10px}
+  .modebar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin-bottom:9px}
+  .mode{padding:7px 4px;gap:4px;font-size:10px;border-radius:7px;min-width:0}
+  .mode img{width:15px;height:15px}
+  .mode .mode-emoji{font-size:13px}
+  .toolbar{gap:6px;margin-bottom:9px}
+  .searchwrap{flex:1 1 100%;min-width:0}
+  .search{padding:8px 10px 8px 32px;font-size:12px}
+  .select{flex:1;padding:7px 9px;font-size:11px}
+  .tablebox{overflow-x:hidden;border-radius:10px}
+  .tablehead.overall-head{display:none}
+  .player:not(.single){
+    display:grid;
+    width:100%;
+    min-width:0;
+    grid-template-columns:28px minmax(0,1fr) repeat(3,minmax(0,1fr));
+    grid-auto-rows:auto;
+    gap:5px;
+    padding:8px;
+    min-height:0;
+    align-items:center;
+  }
+  .player:not(.single)>.rank{grid-column:1;grid-row:1;font-size:12px}
+  .player:not(.single)>.profile-link{grid-column:2/-1;grid-row:1;min-width:0}
+  .player:not(.single)>div:nth-child(n+3):nth-child(-n+11){min-width:0;min-height:43px;padding:3px 1px;border:1px solid #263244;border-radius:7px;background:#ffffff05}
+  .player:not(.single)>div:nth-child(12){grid-column:1/-1;justify-content:flex-end;border-top:1px solid #263244;padding-top:5px;font-size:12px}
+  .player:not(.single) .person{gap:6px}
+  .player:not(.single) .skin{width:34px;height:38px}
+  .player:not(.single) .username{font-size:11px}
+  .player:not(.single) .meta{font-size:9px}
+  .player:not(.single) .tier-emblem{gap:1px}
+  .player:not(.single) .tier-emblem img,.player:not(.single) .tier-emblem .mode-symbol,.player:not(.single) .tier-emblem .mode-emoji{width:20px;height:20px;font-size:18px;line-height:20px}
+  .player:not(.single) .tier-emblem .tier{font-size:8px;padding:1px 4px}
+  .tablehead.single,.player.single{grid-template-columns:27px minmax(0,1fr) 48px 58px;gap:5px;padding:8px 6px}
+  .player.single{min-height:56px}
+  .player.single .skin{width:36px;height:42px}
+  .player.single .person{gap:6px}
+  .player.single .username{font-size:11px}
+  .player.single .meta{font-size:9px}
+  .player.single .tier-emblem img,.player.single .tier-emblem .mode-symbol,.player.single .tier-emblem .mode-emoji{width:22px;height:22px;font-size:19px;line-height:22px}
+  .player.single .tier-emblem .tier{font-size:8px;padding:1px 4px}
+  .footer{font-size:9px;gap:6px;flex-wrap:wrap}
+  .content-page{width:calc(100% - 18px);margin:14px auto 28px}
+  .guide-hero{padding:13px;margin-bottom:10px;border-radius:11px}
+  .guide-hero h1{font-size:23px}
+  .guide-card{margin:8px 0;padding:12px;border-radius:10px}
+  .guide-card h2{font-size:15px;margin-bottom:6px}
+  .guide-card p{font-size:11px;line-height:1.45;margin:6px 0}
+  .guide-muted{font-size:10px}
+  .tier-ladder{gap:4px;margin:9px 0}
+  .tier-ladder .tier{font-size:9px;min-width:0;padding:3px 5px}
+  .guide-table>div{padding:6px 9px;font-size:11px}
+  .guide-grid{gap:5px}
+  .guide-grid article{padding:8px}
+  .guide-grid h3{font-size:11px;margin-bottom:3px}
+  .guide-grid p{font-size:10px;line-height:1.35}
+  .steps{gap:9px}
+  .steps article{gap:8px}
+  .steps article>span{flex-basis:27px;height:27px;border-radius:7px;font-size:10px}
+  .steps h3{font-size:11px;margin-bottom:2px}
+  .steps p,.guide-list{font-size:10px;line-height:1.45}
+  .guide-list{padding-left:16px}
+  .guide-list li{margin:3px 0}
+  .guide-actions{gap:6px;margin:10px 0}
+  .guide-actions button{padding:8px 10px;font-size:10px}
+  .discord-card{gap:8px}
+  .discord-link{font-size:11px;padding:8px 10px}
+  .profile-modal{padding:7px}
+  .profile-card{max-width:100%;border-radius:11px}
+  .profile-body{padding:8px}
+}
+
 </style>
 </head>
 <body>
