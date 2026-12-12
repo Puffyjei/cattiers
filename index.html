@@ -105,8 +105,8 @@ h1{font-size:34px;line-height:1.1;margin:8px 0 7px;letter-spacing:-1.1px}
 .profile-link{display:block;width:100%;padding:0;border:0;background:transparent;color:inherit;text-align:left;cursor:pointer;border-radius:9px}
 .profile-link:hover .username{color:#8fc0ff}
 .profile-modal{display:none;position:fixed;inset:0;z-index:30;background:#05080ddd;backdrop-filter:blur(8px);padding:22px;overflow:auto}
-.profile-modal.open{display:grid;place-items:center}
-.profile-card{width:min(760px,100%);background:linear-gradient(145deg,#172437,#0d141f);border:1px solid #34465e;border-radius:18px;box-shadow:0 24px 80px #000a;overflow:hidden}
+.profile-modal.open{display:flex;align-items:flex-start;justify-content:center}
+.profile-card{width:min(760px,100%);max-height:calc(100vh - 44px);margin:auto 0;background:linear-gradient(145deg,#172437,#0d141f);border:1px solid #34465e;border-radius:18px;box-shadow:0 24px 80px #000a;overflow-y:auto;overscroll-behavior:contain}
 .profile-top{display:flex;align-items:center;gap:18px;padding:24px;border-bottom:1px solid var(--line);background:radial-gradient(ellipse at 15% 0%,#31527a66,transparent 65%)}
 .profile-avatar{width:118px;height:132px;object-fit:contain;object-position:center bottom;border-radius:14px;background:transparent;border:0;filter:drop-shadow(0 5px 10px #0008)}
 .profile-name{font-size:25px;font-weight:950;letter-spacing:-.5px}
@@ -155,7 +155,7 @@ h1{font-size:34px;line-height:1.1;margin:8px 0 7px;letter-spacing:-1.1px}
 .tier-emblem .mode-symbol{font-size:25px;line-height:29px}
 .tier-emblem .tier{min-width:0;padding:2px 7px;font-size:10px;line-height:1.35}
 .tier-emblem .tier.unranked{opacity:.72}
-.player .tier-emblem{margin:auto;min-width:0;gap:4px}.player .tier-emblem img,.player .tier-emblem .mode-symbol{width:34px;height:34px}.player .tier-emblem img{padding:3px;border-radius:50%;background:#0b111b;border:1px solid #2b3a50;box-sizing:border-box}.player .tier-emblem .mode-symbol{font-size:25px;line-height:29px}.player .tier-emblem .tier{padding:3px 7px;font-size:10px;line-height:1.3}
+.player .tier-emblem{margin:auto;min-width:0;gap:4px}.player .tier-emblem img,.player .tier-emblem .mode-symbol{width:34px;height:34px}.player .tier-emblem img{padding:3px;border-radius:9px;background:#0b111b;border:1px solid #2b3a50;box-sizing:border-box}.player .tier-emblem .mode-symbol{font-size:25px;line-height:29px}.player .tier-emblem .tier{padding:3px 7px;font-size:10px;line-height:1.3}
 .profile-mode .tier-emblem{margin:9px auto 5px}
 .hero-brand{width:min(330px,48vw);height:auto;object-fit:contain;display:block;margin-bottom:12px;opacity:.96}
 @media(max-width:700px){
