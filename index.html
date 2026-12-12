@@ -285,6 +285,64 @@ h1{font-size:34px;line-height:1.1;margin:8px 0 7px;letter-spacing:-1.1px}
   .profile-body{padding:8px}
 }
 
+
+/* Mobile navigation and cleaner tier emblems */
+@media(max-width:590px){
+  .topbar{height:auto;min-height:0}
+  .nav{
+    width:calc(100% - 18px);
+    min-height:54px;
+    display:grid;
+    grid-template-columns:minmax(0,1fr) auto;
+    grid-template-rows:48px 34px;
+    column-gap:7px;
+    row-gap:0;
+    align-items:center;
+  }
+  .nav>.brand{grid-column:1;grid-row:1;min-width:0}
+  .brand-logo{width:112px;max-width:100%;max-height:34px}
+  .navright{display:flex;grid-column:2;grid-row:1;gap:5px;margin-left:0}
+  .navright .admin-toggle{padding:6px 9px;font-size:10px;white-space:nowrap;border-radius:7px}
+  .navlinks{
+    grid-column:1/-1;
+    grid-row:2;
+    width:100%;
+    display:flex;
+    justify-content:space-around;
+    align-items:center;
+    gap:4px;
+    min-width:0;
+  }
+  .navlinks a{height:32px;padding:0 5px;font-size:10px;white-space:nowrap}
+  .player:not(.single)>div:nth-child(n+3):nth-child(-n+11){
+    border:0;
+    background:transparent;
+    border-radius:0;
+    min-height:39px;
+    padding:1px 0;
+  }
+  .player:not(.single) .tier-emblem{gap:1px}
+  .player:not(.single) .tier-emblem img,
+  .player:not(.single) .tier-emblem .mode-symbol{
+    width:29px;height:29px;
+    padding:0;
+    border:0;
+    border-radius:0;
+    background:transparent;
+    box-shadow:none;
+    filter:drop-shadow(0 2px 3px #0006);
+  }
+  .player:not(.single) .tier-emblem .mode-symbol{font-size:25px;line-height:29px}
+  .player:not(.single) .tier-emblem .tier{
+    min-width:0;
+    padding:1px 4px;
+    font-size:8px;
+    line-height:1.15;
+    border-radius:4px;
+    letter-spacing:0;
+  }
+}
+
 </style>
 </head>
 <body>
