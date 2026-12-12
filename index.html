@@ -44,11 +44,11 @@ h1{font-size:34px;line-height:1.1;margin:8px 0 7px;letter-spacing:-1.1px}
 .search:focus{border-color:#568acb;box-shadow:0 0 0 3px #568acb22}
 .select{background:#111a27;border:1px solid var(--line);color:#cbd6e4;padding:10px 12px;border-radius:9px;outline:none}
 .tablebox{border:1px solid var(--line);border-radius:13px;overflow-x:auto;overflow-y:hidden;background:#101722;box-shadow:var(--shadow)}
-.tablehead,.player{display:grid;grid-template-columns:44px minmax(170px,1.6fr) repeat(9,minmax(40px,.42fr)) minmax(90px,.75fr);align-items:center;gap:6px;padding:10px 12px}
+.tablehead,.player{display:grid;grid-template-columns:48px minmax(180px,1.7fr) repeat(9,minmax(56px,.58fr)) minmax(100px,.8fr);align-items:center;gap:8px;padding:12px 15px}
 .tablehead{background:linear-gradient(180deg,#182333,#141e2b);color:#8293a8;text-transform:uppercase;letter-spacing:1.15px;font-size:10px;font-weight:900;border-bottom:1px solid var(--line)}
 .tablehead.single{grid-template-columns:66px minmax(220px,1.8fr) minmax(120px,.8fr) minmax(110px,.9fr)}
 .player.single{grid-template-columns:66px minmax(220px,1.8fr) minmax(120px,.8fr) minmax(110px,.9fr)}
-.tablehead.overall-head{grid-template-columns:44px minmax(170px,1.6fr) repeat(9,minmax(40px,.42fr)) minmax(90px,.75fr)}
+.tablehead.overall-head{grid-template-columns:48px minmax(180px,1.7fr) repeat(9,minmax(56px,.58fr)) minmax(100px,.8fr)}
 .tablehead.overall-head,.player:not(.single){min-width:0;width:100%}
 .player{min-height:72px;border-bottom:1px solid #26324499;transition:background .15s}
 .player:last-child{border-bottom:0}
@@ -84,7 +84,7 @@ h1{font-size:34px;line-height:1.1;margin:8px 0 7px;letter-spacing:-1.1px}
 .footer{display:flex;justify-content:space-between;gap:12px;color:#68788c;font-size:11px;margin-top:13px}
 @media(max-width:850px){
  .nav{gap:16px}.navlinks{gap:14px}.navlinks a{font-size:12px}
- .tablehead,.player{grid-template-columns:38px minmax(135px,1.35fr) repeat(9,minmax(38px,.5fr)) minmax(76px,.7fr);gap:5px;padding:9px}
+ .tablehead,.player{grid-template-columns:42px minmax(150px,1.4fr) repeat(9,minmax(50px,.55fr)) minmax(86px,.75fr);gap:7px;padding:10px 11px}
  .tablehead.single,.player.single{grid-template-columns:42px minmax(150px,1.5fr) minmax(75px,.8fr) minmax(82px,.8fr)}
  .tablehead{font-size:9px}.tier{min-width:42px;padding:4px 5px}
  .tablehead.overall-head,.player:not(.single){min-width:0;width:100%}
@@ -93,9 +93,9 @@ h1{font-size:34px;line-height:1.1;margin:8px 0 7px;letter-spacing:-1.1px}
  .nav{width:calc(100% - 24px)}.navlinks{gap:11px}.navlinks a{font-size:11px}.navright{display:none}
  main{width:calc(100% - 24px);margin-top:25px}
  .hero{align-items:flex-start;flex-direction:column}h1{font-size:29px}
- .tablehead,.player{grid-template-columns:30px minmax(110px,1fr) repeat(9,38px) 60px;gap:4px;padding:8px 6px}
+ .tablehead,.player{grid-template-columns:32px minmax(115px,1fr) repeat(9,46px) 66px;gap:5px;padding:9px 7px}
  .tablehead.single,.player.single{grid-template-columns:34px minmax(125px,1fr) 55px 70px}
- .tablehead.overall-head{grid-template-columns:30px minmax(110px,1fr) repeat(9,38px) 60px}
+ .tablehead.overall-head{grid-template-columns:32px minmax(115px,1fr) repeat(9,46px) 66px}
  .tablehead.overall-head,.player:not(.single){min-width:0;width:100%}
  .skin{width:44px;height:52px}.person{gap:8px}.username{font-size:12px}
  .tier{min-width:39px;font-size:10px}.rank{font-size:12px}
@@ -155,7 +155,7 @@ h1{font-size:34px;line-height:1.1;margin:8px 0 7px;letter-spacing:-1.1px}
 .tier-emblem .mode-symbol{font-size:25px;line-height:29px}
 .tier-emblem .tier{min-width:0;padding:2px 7px;font-size:10px;line-height:1.35}
 .tier-emblem .tier.unranked{opacity:.72}
-.player .tier-emblem{margin:auto;min-width:0;gap:2px}.player .tier-emblem img,.player .tier-emblem .mode-symbol{width:23px;height:23px}.player .tier-emblem .mode-symbol{font-size:20px;line-height:23px}.player .tier-emblem .tier{padding:2px 4px;font-size:9px;line-height:1.2}
+.player .tier-emblem{margin:auto;min-width:0;gap:4px}.player .tier-emblem img,.player .tier-emblem .mode-symbol{width:34px;height:34px}.player .tier-emblem img{padding:3px;border-radius:50%;background:#0b111b;border:1px solid #2b3a50;box-sizing:border-box}.player .tier-emblem .mode-symbol{font-size:25px;line-height:29px}.player .tier-emblem .tier{padding:3px 7px;font-size:10px;line-height:1.3}
 .profile-mode .tier-emblem{margin:9px auto 5px}
 .hero-brand{width:min(330px,48vw);height:auto;object-fit:contain;display:block;margin-bottom:12px;opacity:.96}
 @media(max-width:700px){
