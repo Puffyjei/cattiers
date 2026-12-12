@@ -44,12 +44,12 @@ h1{font-size:34px;line-height:1.1;margin:8px 0 7px;letter-spacing:-1.1px}
 .search:focus{border-color:#568acb;box-shadow:0 0 0 3px #568acb22}
 .select{background:#111a27;border:1px solid var(--line);color:#cbd6e4;padding:10px 12px;border-radius:9px;outline:none}
 .tablebox{border:1px solid var(--line);border-radius:13px;overflow-x:auto;overflow-y:hidden;background:#101722;box-shadow:var(--shadow)}
-.tablehead,.player{display:grid;grid-template-columns:66px minmax(220px,1.8fr) repeat(6,minmax(82px,.65fr)) minmax(110px,.9fr);align-items:center;gap:12px;padding:13px 19px}
+.tablehead,.player{display:grid;grid-template-columns:66px minmax(220px,1.8fr) repeat(9,minmax(82px,.65fr)) minmax(110px,.9fr);align-items:center;gap:12px;padding:13px 19px}
 .tablehead{background:linear-gradient(180deg,#182333,#141e2b);color:#8293a8;text-transform:uppercase;letter-spacing:1.15px;font-size:10px;font-weight:900;border-bottom:1px solid var(--line)}
 .tablehead.single{grid-template-columns:66px minmax(220px,1.8fr) minmax(120px,.8fr) minmax(110px,.9fr)}
 .player.single{grid-template-columns:66px minmax(220px,1.8fr) minmax(120px,.8fr) minmax(110px,.9fr)}
-.tablehead.overall-head{grid-template-columns:66px minmax(220px,1.8fr) repeat(6,minmax(82px,.65fr)) minmax(110px,.9fr)}
-.tablehead.overall-head,.player:not(.single){min-width:1040px}
+.tablehead.overall-head{grid-template-columns:66px minmax(220px,1.8fr) repeat(9,minmax(82px,.65fr)) minmax(110px,.9fr)}
+.tablehead.overall-head,.player:not(.single){min-width:1300px}
 .player{min-height:72px;border-bottom:1px solid #26324499;transition:background .15s}
 .player:last-child{border-bottom:0}
 .player:hover{background:#182536}
@@ -84,19 +84,19 @@ h1{font-size:34px;line-height:1.1;margin:8px 0 7px;letter-spacing:-1.1px}
 .footer{display:flex;justify-content:space-between;gap:12px;color:#68788c;font-size:11px;margin-top:13px}
 @media(max-width:850px){
  .nav{gap:16px}.navlinks{gap:14px}.navlinks a{font-size:12px}
- .tablehead,.player{grid-template-columns:42px minmax(150px,1.5fr) repeat(6,minmax(58px,.7fr)) minmax(82px,.8fr);gap:7px;padding:11px}
+ .tablehead,.player{grid-template-columns:42px minmax(150px,1.5fr) repeat(9,minmax(58px,.7fr)) minmax(82px,.8fr);gap:7px;padding:11px}
  .tablehead.single,.player.single{grid-template-columns:42px minmax(150px,1.5fr) minmax(75px,.8fr) minmax(82px,.8fr)}
  .tablehead{font-size:9px}.tier{min-width:42px;padding:4px 5px}
- .tablehead.overall-head,.player:not(.single){min-width:900px}
+ .tablehead.overall-head,.player:not(.single){min-width:1050px}
 }
 @media(max-width:590px){
  .nav{width:calc(100% - 24px)}.navlinks{gap:11px}.navlinks a{font-size:11px}.navright{display:none}
  main{width:calc(100% - 24px);margin-top:25px}
  .hero{align-items:flex-start;flex-direction:column}h1{font-size:29px}
- .tablehead,.player{grid-template-columns:34px minmax(125px,1fr) repeat(6,48px) 65px;gap:5px;padding:10px 8px}
+ .tablehead,.player{grid-template-columns:34px minmax(125px,1fr) repeat(9,48px) 65px;gap:5px;padding:10px 8px}
  .tablehead.single,.player.single{grid-template-columns:34px minmax(125px,1fr) 55px 70px}
- .tablehead.overall-head{grid-template-columns:34px minmax(125px,1fr) repeat(6,48px) 65px}
- .tablehead.overall-head,.player:not(.single){min-width:650px}
+ .tablehead.overall-head{grid-template-columns:34px minmax(125px,1fr) repeat(9,48px) 65px}
+ .tablehead.overall-head,.player:not(.single){min-width:760px}
  .skin{width:44px;height:52px}.person{gap:8px}.username{font-size:12px}
  .tier{min-width:39px;font-size:10px}.rank{font-size:12px}
 }
@@ -248,7 +248,7 @@ h1{font-size:34px;line-height:1.1;margin:8px 0 7px;letter-spacing:-1.1px}
     <p class="admin-muted">Choose a player, game mode and the tier awarded. Points and Overall update automatically.</p>
     <div class="admin-grid">
       <label class="admin-field">Player<select id="tierPlayer"><option value="">Loading players...</option></select></label>
-      <label class="admin-field">Gamemode<select id="tierMode"><option>Sword</option><option>Crystal</option><option>Axe</option><option>Mace</option><option>Potions</option><option>UHC</option></select></label>
+      <label class="admin-field">Gamemode<select id="tierMode"><option>Sword</option><option>Axe</option><option>Crystal</option><option>Mace</option><option>Potions</option><option>UHC</option><option>Netherite OP</option><option>SpearMace</option><option>SMP</option></select></label>
       <label class="admin-field">New tier<select id="tierValue"><option>HT1</option><option>LT1</option><option>HT2</option><option>LT2</option><option>HT3</option><option>LT3</option><option>HT4</option><option>LT4</option><option>HT5</option><option>LT5</option><option>UNRANKED</option></select></label>
     </div>
     <div class="admin-actions"><button class="admin-primary" id="saveTierBtn" type="button">Save tier</button></div>
@@ -327,6 +327,9 @@ h1{font-size:34px;line-height:1.1;margin:8px 0 7px;letter-spacing:-1.1px}
     <button class="mode" data-mode="Mace">Mace</button>
     <button class="mode" data-mode="Potions">Potions</button>
     <button class="mode" data-mode="UHC">UHC</button>
+    <button class="mode" data-mode="Netherite OP">Netherite OP</button>
+    <button class="mode" data-mode="SpearMace">SpearMace</button>
+    <button class="mode" data-mode="SMP">SMP</button>
   </div>
   <div class="toolbar">
     <div class="searchwrap"><span>⌕</span><input id="search" class="search" placeholder="Search players..." autocomplete="off"></div>
@@ -382,8 +385,11 @@ const MODE_ICONS={"Sword": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3
 MODE_ICONS.Crystal=MODE_ICONS.Vanilla;
 MODE_ICONS.Potions="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHhtbDpzcGFjZT0icHJlc2VydmUiIGlkPSJMYXllcl8xIiB4PSIwIiB5PSIwIiB2aWV3Qm94PSIwIDAgMTA4MCAxMDgwIj48c3R5bGU+LnN0MHtmaWxsOiNkNDRlNTB9LnN0MntmaWxsOiNmZmZ9LnN0M3tmaWxsOm5vbmU7c3Ryb2tlOiM5ZDIzMjM7c3Ryb2tlLXdpZHRoOjMwLjA4MzQ7c3Ryb2tlLWxpbmVjYXA6cm91bmQ7c3Ryb2tlLWxpbmVqb2luOnJvdW5kO3N0cm9rZS1taXRlcmxpbWl0OjEwfS5zdDV7ZmlsbDojODA4M2JmfS5zdDh7b3BhY2l0eTouMjE7ZmlsbDojYzdhM2U4fTwvc3R5bGU+PHBhdGggZD0iTS02OTUuMjQgMjA4Ni43N2MwIDUyLjA1LTQwLjEgMTA1LjUzLTEyMS4yOCAxNDIuNzctODEuMTgtMzcuMjQtMTIxLjMtOTAuNzMtMTIxLjMtMTQyLjc3IDAtMzMuNDkgMjcuMTUtNjAuNjQgNjAuNjYtNjAuNjQgMjcuMjEgMCA0Mi40OSAxNS4yOCA2MC42NCA0Mi45OCAxOC4xNC0yNy43IDMzLjQyLTQyLjk4IDYwLjY0LTQyLjk4IDMzLjQ4LS4wMSA2MC42NCAyNy4xNSA2MC42NCA2MC42NCIgY2xhc3M9InN0MCIvPjxwYXRoIGQ9Ik04NjcuNjMgNjQ0LjYyQzg1OS45MSA4MTguODcgNzE2LjE2IDk1Ny43OCA1NDAgOTU3Ljc4UzIyMC4wOSA4MTguODcgMjEyLjM3IDY0NC42MmMxMTUuMDEtMjkuNjcgMjMwLjU1LTM1LjQyIDMyNy42MyAwIDk0LjU4IDM0LjUxIDIwNi4wMiA1Mi43NCAzMjcuNjMgMCIgc3R5bGU9ImZpbGw6I2Q2NTQ3NCIvPjxwYXRoIGQ9Ik01NzQuNjEgMjg1LjMxdjY1LjZjMCAzNS4xOSAyMS41MSA2Ni44IDU0LjI0IDc5LjcyIDIyLjIzIDguNzcgNDMuMDQgMjAuODEgNjEuODQgMzUuNzhhMjQ0LjEgMjQ0LjEgMCAwIDEgNDguNjIgNTEuOTRjMjguMTEgNDAuNTYgNDIuOTcgODguMjEgNDIuOTcgMTM3LjgxIDAgNjQuNzEtMjUuMiAxMjUuNTUtNzAuOTcgMTcxLjMyLTQ1Ljc2IDQ1Ljc2LTEwNi42MSA3MC45Ny0xNzEuMzIgNzAuOTdzLTEyNS41NS0yNS4yLTE3MS4zMi03MC45N2MtNDUuNzYtNDUuNzYtNzAuOTctMTA2LjYxLTcwLjk3LTE3MS4zMiAwLTQ5LjU5IDE0Ljg2LTk3LjI1IDQyLjk3LTEzNy44MWEyNDMuOSAyNDMuOSAwIDAgMSA0OC42Mi01MS45NGMxOC44LTE0Ljk3IDM5LjYxLTI3IDYxLjg0LTM1Ljc4IDMyLjczLTEyLjkyIDU0LjI0LTQ0LjUzIDU0LjI0LTc5Ljcydi02NS42em04NS43MS04NS43SDQxOS42OHYxNTEuM2MtMTIxLjYgNDgtMjA3LjY3IDE2Ni41Ny0yMDcuNjcgMzA1LjI0IDAgMTgxLjE0IDE0Ni44NSAzMjcuOTkgMzI3Ljk5IDMyNy45OXMzMjcuOTktMTQ2Ljg1IDMyNy45OS0zMjcuOTljMC0xMzguNjgtODYuMDctMjU3LjI1LTIwNy42Ny0zMDUuMjR6IiBjbGFzcz0ic3QyIi8+PHBhdGggZD0iTTY1NS4zNyA3Ny42NEg0MTguMDNjLTQwLjk2IDAtNzQuMTcgMzMuMjEtNzQuMTcgNzQuMTdzMzMuMjEgNzQuMTcgNzQuMTcgNzQuMTdoMjM3LjM0YzQwLjk2IDAgNzQuMTctMzMuMjEgNzQuMTctNzQuMTdzLTMzLjItNzQuMTctNzQuMTctNzQuMTciIGNsYXNzPSJzdDIiLz48cGF0aCBkPSJNLTg4My45MSAyMDg5LjMyYzcuMTcgMTUuNzggMTkuOTIgMzEuNTcgMzguMjQgNDcuMzVNLTc0OS4xNSAyMDg5LjMyYy03LjE3IDE1Ljc4LTE5LjkyIDMxLjU3LTM4LjI0IDQ3LjM1IiBjbGFzcz0ic3QzIi8+PHBhdGggZD0iTS04MjAuMzQgMjM5My42OGMzNy4xOCAwIDY3LjQzIDMwLjI1IDY3LjQzIDY3LjQzcy0zMC4yNSA2Ny40My02Ny40MyA2Ny40My02Ny40My0zMC4yNS02Ny40My02Ny40MyAzMC4yNS02Ny40MyA2Ny40My02Ny40M20wLTIzLjc5Yy01MC4zOCAwLTkxLjIzIDQwLjg0LTkxLjIzIDkxLjIzIDAgNTAuMzggNDAuODQgOTEuMjMgOTEuMjMgOTEuMjNzOTEuMjMtNDAuODQgOTEuMjMtOTEuMjNjLS4wMS01MC4zOS00MC44NS05MS4yMy05MS4yMy05MS4yMyIgY2xhc3M9InN0MCIvPjxwYXRoIGQ9Im0tODY4LjA1IDI1MDkuMzEgOTQuNS05NC40OSIgc3R5bGU9ImZpbGw6bm9uZTtzdHJva2U6I2Q0NGU1MDtzdHJva2Utd2lkdGg6MjMuNzkzMjtzdHJva2UtbGluZWNhcDpyb3VuZDtzdHJva2UtbGluZWpvaW46cm91bmQ7c3Ryb2tlLW1pdGVybGltaXQ6MTAiLz48cGF0aCBkPSJNLTgxMS4wNCAxNzA5LjU2Yy0xLjM4IDAtMi43NCAwLTQuMDkuMDF2LS4wMmMxLjM3IDAgMi43NCAwIDQuMDkuMDEiIGNsYXNzPSJzdDUiLz48cGF0aCBkPSJNLTg2Ny44MSAxODY0LjE1YzI5LjQ0LTEyLjkzIDYwLjM5LTEzLjczIDkzLjE2IDBsMzcuNTQtMjUuMTgtMTAuNjYtOTMuMjdILTg5My4zbC0xMy45IDc1LjJ6IiBzdHlsZT0iZmlsbDojNmU0YTkxIi8+PHBhdGggZD0iTS03NjkuNCAxODcyLjc0Yy0xNi41NSAwLTIzLjQ1IDMuODctMjMuNDUtMTIuNjcgMC0xNi41NSA2LjktMjkuOTYgMjMuNDUtMjkuOTZ2LS4wMWMyMC4yOC0uMjUgMjMuMTgtMTYuMzkgMjIuODUtMzguMDctLjE1LTkuOTctNi40NS0xOC42NC0xNS4zLTIxLjkxLTIuNDMtLjkxLTUuMDUtMS40LTcuNzktMS40LTI2LjQ4IDAtMzMuNjEgNy4zLTMzLjYxIDIxLjM0IDAgMjAuMzctOC44OCAyNS43Ni0xNS44OSAyNS43NmgtMy45Yy03IDAtMTUuODgtNS42OS0xNS44OC0yNS43NiAwLTEyLjMxLTUuNDgtMTkuNDMtMjQuNjUtMjEtMi43LS4yMi01LjY4LS4zMy04Ljk2LS4zMy0xMi43MSAwLTIyLjg5IDEwLjYtMjMuMDkgMjMuMzEtLjE1IDkuNi4zNCAxOC4xMiAyLjY5IDI0LjY0IDIuOTYgOC4yMiA4Ljg2IDEzLjI5IDIwLjE2IDEzLjQzdi4wMWMxNi41NSAwIDE4LjE4IDEzLjQyIDE4LjE4IDI5Ljk2IDAgMTYuNTUtMS42NCAxMi42Ny0xOC4xOCAxMi42Ny0yMi4wMiAwLTMzLjczLTkuNzUtMzkuOTYtMjMuOTYtNy42OS0xNy41MS03LjAyLTQxLjc4LTcuMDItNjIuOTMgMC02OS44MSA0NC40NS04Ni45NyA5OC42Ny04Ni45N2guNzljMzYuNzkuMSA2Ni42OSA3LjI4IDgzLjM3IDMwLjggOS4zIDEzLjExIDE0LjQ5IDMxLjI5IDE0LjQ5IDU2LjE3LjAxIDM4LjMxIDIuMTYgODYuODgtNDYuOTcgODYuODgiIHN0eWxlPSJmaWxsOiM4ZjcyYTUiLz48cGF0aCBkPSJNLTgwNi45NSAxNzA5LjU1di4wMmMtMS4zNS0uMDEtMi43Mi0uMDEtNC4wOS0uMDEgMS4zNS0uMDEgMi43MS0uMDEgNC4wOS0uMDEiIGNsYXNzPSJzdDUiLz48cGF0aCBkPSJNLTg1NC41OSAxODYwLjA3YzAgMTYuNTUtMS42NCAxMi42Ny0xOC4xOCAxMi42Ny0yMi4wMiAwLTMzLjczLTkuNzUtMzkuOTYtMjMuOTZsMTkuOC0zMi4xMmMyLjk2IDguMjIgOC44NiAxMy4yOSAyMC4xNiAxMy40M3YuMDFjMTYuNTUuMDEgMTguMTggMTMuNDIgMTguMTggMjkuOTdNLTczNi45MiAxNzI5LjY4bC0yNC45MyA0MC40NGMtMi40My0uOTEtNS4wNS0xLjQtNy43OS0xLjQtMjYuNDggMC0zMy42MSA3LjMtMzMuNjEgMjEuMzQgMCAyMC4zNy04Ljg4IDI1Ljc2LTE1Ljg5IDI1Ljc2aC0zLjljLTcgMC0xNS44OC01LjY5LTE1Ljg4LTI1Ljc2IDAtMTIuMzEtNS40OC0xOS40My0yNC42NS0yMWw0My4yOC03MC4xN2MzNi43OS4xIDY2LjY5IDcuMjcgODMuMzcgMzAuNzkiIGNsYXNzPSJzdDgiLz48L3N2Zz4=";
 const MODE_EMOJI={Mace:"🔨",Potions:"🧪",UHC:"🛡️"};
-const GAMEMODES=["Sword","Crystal","Axe","Mace","Potions","UHC"];
-const MODE_KEYS={Sword:"sword",Crystal:"crystal",Axe:"axe",Mace:"mace",Potions:"potions",UHC:"uhc"};
+const GAMEMODES=["Sword","Axe","Crystal","Mace","Potions","UHC","Netherite OP","SpearMace","SMP"];
+const MODE_KEYS={Sword:"sword",Axe:"axe",Crystal:"crystal",Mace:"mace",Potions:"potions",UHC:"uhc","Netherite OP":"netherite_op",SpearMace:"spearmace",SMP:"smp"};
+MODE_ICONS["Netherite OP"]="/nethop.svg";
+MODE_ICONS["SpearMace"]="/spear.webp";
+MODE_ICONS["SMP"]="/smp.svg";
 function modeIcon(modeName,small=false){
  const src=MODE_ICONS[modeName];
  return src?`<img src="${src}" alt="${escapeHtml(modeName)} icon">`:`<span class="mode-emoji" role="img" aria-label="${escapeHtml(modeName)}">${MODE_EMOJI[modeName]||"◆"}</span>`;
