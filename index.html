@@ -248,7 +248,7 @@ h1{font-size:34px;line-height:1.1;margin:8px 0 7px;letter-spacing:-1.1px}
     <p class="admin-muted">Choose a player, game mode and the tier awarded. Points and Overall update automatically.</p>
     <div class="admin-grid">
       <label class="admin-field">Player<select id="tierPlayer"><option value="">Loading players...</option></select></label>
-      <label class="admin-field">Gamemode<select id="tierMode"><option>Sword</option><option>Axe</option><option>Crystal</option><option>Mace</option><option>Potions</option><option>UHC</option><option>Netherite OP</option><option>SpearMace</option><option>SMP</option></select></label>
+      <label class="admin-field">Gamemode<select id="tierMode"><option>Sword</option><option>Axe</option><option>Crystal</option><option>Mace</option><option>Potions</option><option>UHC</option><option value="Netherite OP">NethOP</option><option value="SpearMace">Spear</option><option>SMP</option></select></label>
       <label class="admin-field">New tier<select id="tierValue"><option>HT1</option><option>LT1</option><option>HT2</option><option>LT2</option><option>HT3</option><option>LT3</option><option>HT4</option><option>LT4</option><option>HT5</option><option>LT5</option><option>UNRANKED</option></select></label>
     </div>
     <div class="admin-actions"><button class="admin-primary" id="saveTierBtn" type="button">Save tier</button></div>
@@ -327,8 +327,8 @@ h1{font-size:34px;line-height:1.1;margin:8px 0 7px;letter-spacing:-1.1px}
     <button class="mode" data-mode="Mace">Mace</button>
     <button class="mode" data-mode="Potions">Potions</button>
     <button class="mode" data-mode="UHC">UHC</button>
-    <button class="mode" data-mode="Netherite OP">Netherite OP</button>
-    <button class="mode" data-mode="SpearMace">SpearMace</button>
+    <button class="mode" data-mode="Netherite OP">NethOP</button>
+    <button class="mode" data-mode="SpearMace">Spear</button>
     <button class="mode" data-mode="SMP">SMP</button>
   </div>
   <div class="toolbar">
@@ -385,6 +385,8 @@ const MODE_ICONS={"Sword": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3
 MODE_ICONS.Crystal=MODE_ICONS.Vanilla;
 MODE_ICONS.Potions="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHhtbDpzcGFjZT0icHJlc2VydmUiIGlkPSJMYXllcl8xIiB4PSIwIiB5PSIwIiB2aWV3Qm94PSIwIDAgMTA4MCAxMDgwIj48c3R5bGU+LnN0MHtmaWxsOiNkNDRlNTB9LnN0MntmaWxsOiNmZmZ9LnN0M3tmaWxsOm5vbmU7c3Ryb2tlOiM5ZDIzMjM7c3Ryb2tlLXdpZHRoOjMwLjA4MzQ7c3Ryb2tlLWxpbmVjYXA6cm91bmQ7c3Ryb2tlLWxpbmVqb2luOnJvdW5kO3N0cm9rZS1taXRlcmxpbWl0OjEwfS5zdDV7ZmlsbDojODA4M2JmfS5zdDh7b3BhY2l0eTouMjE7ZmlsbDojYzdhM2U4fTwvc3R5bGU+PHBhdGggZD0iTS02OTUuMjQgMjA4Ni43N2MwIDUyLjA1LTQwLjEgMTA1LjUzLTEyMS4yOCAxNDIuNzctODEuMTgtMzcuMjQtMTIxLjMtOTAuNzMtMTIxLjMtMTQyLjc3IDAtMzMuNDkgMjcuMTUtNjAuNjQgNjAuNjYtNjAuNjQgMjcuMjEgMCA0Mi40OSAxNS4yOCA2MC42NCA0Mi45OCAxOC4xNC0yNy43IDMzLjQyLTQyLjk4IDYwLjY0LTQyLjk4IDMzLjQ4LS4wMSA2MC42NCAyNy4xNSA2MC42NCA2MC42NCIgY2xhc3M9InN0MCIvPjxwYXRoIGQ9Ik04NjcuNjMgNjQ0LjYyQzg1OS45MSA4MTguODcgNzE2LjE2IDk1Ny43OCA1NDAgOTU3Ljc4UzIyMC4wOSA4MTguODcgMjEyLjM3IDY0NC42MmMxMTUuMDEtMjkuNjcgMjMwLjU1LTM1LjQyIDMyNy42MyAwIDk0LjU4IDM0LjUxIDIwNi4wMiA1Mi43NCAzMjcuNjMgMCIgc3R5bGU9ImZpbGw6I2Q2NTQ3NCIvPjxwYXRoIGQ9Ik01NzQuNjEgMjg1LjMxdjY1LjZjMCAzNS4xOSAyMS41MSA2Ni44IDU0LjI0IDc5LjcyIDIyLjIzIDguNzcgNDMuMDQgMjAuODEgNjEuODQgMzUuNzhhMjQ0LjEgMjQ0LjEgMCAwIDEgNDguNjIgNTEuOTRjMjguMTEgNDAuNTYgNDIuOTcgODguMjEgNDIuOTcgMTM3LjgxIDAgNjQuNzEtMjUuMiAxMjUuNTUtNzAuOTcgMTcxLjMyLTQ1Ljc2IDQ1Ljc2LTEwNi42MSA3MC45Ny0xNzEuMzIgNzAuOTdzLTEyNS41NS0yNS4yLTE3MS4zMi03MC45N2MtNDUuNzYtNDUuNzYtNzAuOTctMTA2LjYxLTcwLjk3LTE3MS4zMiAwLTQ5LjU5IDE0Ljg2LTk3LjI1IDQyLjk3LTEzNy44MWEyNDMuOSAyNDMuOSAwIDAgMSA0OC42Mi01MS45NGMxOC44LTE0Ljk3IDM5LjYxLTI3IDYxLjg0LTM1Ljc4IDMyLjczLTEyLjkyIDU0LjI0LTQ0LjUzIDU0LjI0LTc5Ljcydi02NS42em04NS43MS04NS43SDQxOS42OHYxNTEuM2MtMTIxLjYgNDgtMjA3LjY3IDE2Ni41Ny0yMDcuNjcgMzA1LjI0IDAgMTgxLjE0IDE0Ni44NSAzMjcuOTkgMzI3Ljk5IDMyNy45OXMzMjcuOTktMTQ2Ljg1IDMyNy45OS0zMjcuOTljMC0xMzguNjgtODYuMDctMjU3LjI1LTIwNy42Ny0zMDUuMjR6IiBjbGFzcz0ic3QyIi8+PHBhdGggZD0iTTY1NS4zNyA3Ny42NEg0MTguMDNjLTQwLjk2IDAtNzQuMTcgMzMuMjEtNzQuMTcgNzQuMTdzMzMuMjEgNzQuMTcgNzQuMTcgNzQuMTdoMjM3LjM0YzQwLjk2IDAgNzQuMTctMzMuMjEgNzQuMTctNzQuMTdzLTMzLjItNzQuMTctNzQuMTctNzQuMTciIGNsYXNzPSJzdDIiLz48cGF0aCBkPSJNLTg4My45MSAyMDg5LjMyYzcuMTcgMTUuNzggMTkuOTIgMzEuNTcgMzguMjQgNDcuMzVNLTc0OS4xNSAyMDg5LjMyYy03LjE3IDE1Ljc4LTE5LjkyIDMxLjU3LTM4LjI0IDQ3LjM1IiBjbGFzcz0ic3QzIi8+PHBhdGggZD0iTS04MjAuMzQgMjM5My42OGMzNy4xOCAwIDY3LjQzIDMwLjI1IDY3LjQzIDY3LjQzcy0zMC4yNSA2Ny40My02Ny40MyA2Ny40My02Ny40My0zMC4yNS02Ny40My02Ny40MyAzMC4yNS02Ny40MyA2Ny40My02Ny40M20wLTIzLjc5Yy01MC4zOCAwLTkxLjIzIDQwLjg0LTkxLjIzIDkxLjIzIDAgNTAuMzggNDAuODQgOTEuMjMgOTEuMjMgOTEuMjNzOTEuMjMtNDAuODQgOTEuMjMtOTEuMjNjLS4wMS01MC4zOS00MC44NS05MS4yMy05MS4yMy05MS4yMyIgY2xhc3M9InN0MCIvPjxwYXRoIGQ9Im0tODY4LjA1IDI1MDkuMzEgOTQuNS05NC40OSIgc3R5bGU9ImZpbGw6bm9uZTtzdHJva2U6I2Q0NGU1MDtzdHJva2Utd2lkdGg6MjMuNzkzMjtzdHJva2UtbGluZWNhcDpyb3VuZDtzdHJva2UtbGluZWpvaW46cm91bmQ7c3Ryb2tlLW1pdGVybGltaXQ6MTAiLz48cGF0aCBkPSJNLTgxMS4wNCAxNzA5LjU2Yy0xLjM4IDAtMi43NCAwLTQuMDkuMDF2LS4wMmMxLjM3IDAgMi43NCAwIDQuMDkuMDEiIGNsYXNzPSJzdDUiLz48cGF0aCBkPSJNLTg2Ny44MSAxODY0LjE1YzI5LjQ0LTEyLjkzIDYwLjM5LTEzLjczIDkzLjE2IDBsMzcuNTQtMjUuMTgtMTAuNjYtOTMuMjdILTg5My4zbC0xMy45IDc1LjJ6IiBzdHlsZT0iZmlsbDojNmU0YTkxIi8+PHBhdGggZD0iTS03NjkuNCAxODcyLjc0Yy0xNi41NSAwLTIzLjQ1IDMuODctMjMuNDUtMTIuNjcgMC0xNi41NSA2LjktMjkuOTYgMjMuNDUtMjkuOTZ2LS4wMWMyMC4yOC0uMjUgMjMuMTgtMTYuMzkgMjIuODUtMzguMDctLjE1LTkuOTctNi40NS0xOC42NC0xNS4zLTIxLjkxLTIuNDMtLjkxLTUuMDUtMS40LTcuNzktMS40LTI2LjQ4IDAtMzMuNjEgNy4zLTMzLjYxIDIxLjM0IDAgMjAuMzctOC44OCAyNS43Ni0xNS44OSAyNS43NmgtMy45Yy03IDAtMTUuODgtNS42OS0xNS44OC0yNS43NiAwLTEyLjMxLTUuNDgtMTkuNDMtMjQuNjUtMjEtMi43LS4yMi01LjY4LS4zMy04Ljk2LS4zMy0xMi43MSAwLTIyLjg5IDEwLjYtMjMuMDkgMjMuMzEtLjE1IDkuNi4zNCAxOC4xMiAyLjY5IDI0LjY0IDIuOTYgOC4yMiA4Ljg2IDEzLjI5IDIwLjE2IDEzLjQzdi4wMWMxNi41NSAwIDE4LjE4IDEzLjQyIDE4LjE4IDI5Ljk2IDAgMTYuNTUtMS42NCAxMi42Ny0xOC4xOCAxMi42Ny0yMi4wMiAwLTMzLjczLTkuNzUtMzkuOTYtMjMuOTYtNy42OS0xNy41MS03LjAyLTQxLjc4LTcuMDItNjIuOTMgMC02OS44MSA0NC40NS04Ni45NyA5OC42Ny04Ni45N2guNzljMzYuNzkuMSA2Ni42OSA3LjI4IDgzLjM3IDMwLjggOS4zIDEzLjExIDE0LjQ5IDMxLjI5IDE0LjQ5IDU2LjE3LjAxIDM4LjMxIDIuMTYgODYuODgtNDYuOTcgODYuODgiIHN0eWxlPSJmaWxsOiM4ZjcyYTUiLz48cGF0aCBkPSJNLTgwNi45NSAxNzA5LjU1di4wMmMtMS4zNS0uMDEtMi43Mi0uMDEtNC4wOS0uMDEgMS4zNS0uMDEgMi43MS0uMDEgNC4wOS0uMDEiIGNsYXNzPSJzdDUiLz48cGF0aCBkPSJNLTg1NC41OSAxODYwLjA3YzAgMTYuNTUtMS42NCAxMi42Ny0xOC4xOCAxMi42Ny0yMi4wMiAwLTMzLjczLTkuNzUtMzkuOTYtMjMuOTZsMTkuOC0zMi4xMmMyLjk2IDguMjIgOC44NiAxMy4yOSAyMC4xNiAxMy40M3YuMDFjMTYuNTUuMDEgMTguMTggMTMuNDIgMTguMTggMjkuOTdNLTczNi45MiAxNzI5LjY4bC0yNC45MyA0MC40NGMtMi40My0uOTEtNS4wNS0xLjQtNy43OS0xLjQtMjYuNDggMC0zMy42MSA3LjMtMzMuNjEgMjEuMzQgMCAyMC4zNy04Ljg4IDI1Ljc2LTE1Ljg5IDI1Ljc2aC0zLjljLTcgMC0xNS44OC01LjY5LTE1Ljg4LTI1Ljc2IDAtMTIuMzEtNS40OC0xOS40My0yNC42NS0yMWw0My4yOC03MC4xN2MzNi43OS4xIDY2LjY5IDcuMjcgODMuMzcgMzAuNzkiIGNsYXNzPSJzdDgiLz48L3N2Zz4=";
 const MODE_EMOJI={Mace:"🔨",Potions:"🧪",UHC:"🛡️"};
+const MODE_LABELS={"Netherite OP":"NethOP",SpearMace:"Spear"};
+const modeLabel=mode=>MODE_LABELS[mode]||mode;
 const GAMEMODES=["Sword","Axe","Crystal","Mace","Potions","UHC","Netherite OP","SpearMace","SMP"];
 const MODE_KEYS={Sword:"sword",Axe:"axe",Crystal:"crystal",Mace:"mace",Potions:"potions",UHC:"uhc","Netherite OP":"netherite_op",SpearMace:"spearmace",SMP:"smp"};
 MODE_ICONS["Netherite OP"]="/nethop.svg";
@@ -422,10 +424,10 @@ function render(){
  if(sort==="name") list.sort((a,b)=>a.name.localeCompare(b.name));
  if(mode==="Overall"){
    head.className="tablehead overall-head";
-   head.innerHTML=`<div>#</div><div>Player</div>${GAMEMODES.map(modeHeader).join("")}<div>Overall points</div>`;
+   head.innerHTML=`<div>#</div><div>Player</div>${GAMEMODES.map(m=>modeHeader(m)).join("")}<div>Overall points</div>`;
  }else{
    head.className="tablehead single";
-   head.innerHTML=`<div>#</div><div>Player</div>${modeHeader(mode)}<div>${mode} points</div>`;
+   head.innerHTML=`<div>#</div><div>Player</div>${modeHeader(mode)}<div>${modeLabel(mode)} points</div>`;
  }
  if(!list.length){rows.innerHTML='<div class="empty">No players found.</div>';return}
  rows.innerHTML=list.map(p=>{
@@ -546,10 +548,10 @@ async function openProfile(playerId) {
       <div class="profile-body">
         <div class="profile-stats">
           <div class="profile-stat"><span class="profile-label">Overall</span><strong>${(Number(p.overall_points)||0).toLocaleString("en-US")}</strong></div>
-          ${tiers.map(([modeName,tier,points]) => `<div class="profile-stat"><span class="profile-label">${modeName}</span><strong>${points.toLocaleString("en-US")}</strong></div>`).join("")}
+          ${tiers.map(([modeName,tier,points]) => `<div class="profile-stat"><span class="profile-label">${modeLabel(modeName)}</span><strong>${points.toLocaleString("en-US")}</strong></div>`).join("")}
         </div>
         <div class="profile-label">Competitive tiers</div>
-        <div class="profile-modes">${tiers.map(([modeName,tier,points]) => `<div class="profile-mode"><h3>${modeName}</h3>${tierEmblem(modeName,tier)}<div class="history-meta" style="margin-top:8px">${points.toLocaleString("en-US")} points</div></div>`).join("")}</div>
+        <div class="profile-modes">${tiers.map(([modeName,tier,points]) => `<div class="profile-mode"><h3>${modeLabel(modeName)}</h3>${tierEmblem(modeName,tier)}<div class="history-meta" style="margin-top:8px">${points.toLocaleString("en-US")} points</div></div>`).join("")}</div>
         <div class="profile-history"><h3>Recent test history</h3>${historyHtml}</div>
       </div>`;
   } catch (error) {
