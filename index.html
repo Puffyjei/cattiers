@@ -378,6 +378,13 @@ h1,h2,h3{font-weight:400;font-family:var(--font-display);text-shadow:2px 2px 0 r
 
 input[type=checkbox]{accent-color:var(--red);width:18px;height:18px;flex:none}
 
+
+/* Prevent accidental text selection and image dragging while keeping form fields editable. */
+html,body,body *{-webkit-user-select:none;user-select:none}
+input,textarea,[contenteditable="true"]{-webkit-user-select:text;user-select:text}
+img,svg{-webkit-user-drag:none;user-drag:none}
+.tier-emblem .retired-label{font-size:9px;font-weight:700;line-height:1;color:#ff9aa6;letter-spacing:.04em;text-transform:uppercase}
+.tier-emblem.retired .tier{opacity:.9}
 </style>
 </head>
 <body>
@@ -678,10 +685,11 @@ const ICONS = {};
 for (const [m, src] of Object.entries(RAW_ICONS)) ICONS[m] = src.startsWith("data:") ? toBlobUrl(src) : src;
 const modeIcon = m => ICONS[m] ? `<img class="mi" src="${ICONS[m]}" alt="" width="26" height="26" decoding="async">` : `<span class="mi" aria-hidden="true">◆</span>`;
 const modeHeader = m => `<div class="mode-header" title="${escapeHtml(modeLabel(m))}">${modeIcon(m)}</div>`;
-const tierEmblem = (m, tier, pts) => {
+const tierEmblem = (m, tier, pts, retired = false) => {
   tier = normTier(tier);
-  const tip = `${modeLabel(m)} · ${tier === "UNRANKED" ? "Unranked" : tier + (pts != null ? " · " + fmt(pts) + " pts" : "")}`;
-  return `<div class="tier-emblem" data-tip="${escapeHtml(tip)}" role="img" aria-label="${escapeHtml(tip)}"><span class="slot-ico">${modeIcon(m)}</span><span class="${tierClass(tier)}">${tierText(tier)}</span></div>`;
+  const tierInfo = tier === "UNRANKED" ? "Unranked" : tier + " · " + modeLabel(m) + (pts != null ? " · " + fmt(pts) + " pts" : "");
+  const tip = (retired ? "Retired · " : "") + tierInfo;
+  return '<div class="tier-emblem' + (retired ? ' retired' : '') + '" data-tip="' + escapeHtml(tip) + '" role="img" aria-label="' + escapeHtml(tip) + '"><span class="slot-ico">' + modeIcon(m) + '</span>' + (retired ? '<span class="retired-label">Retired</span>' : '') + '<span class="' + tierClass(tier) + '">' + tierText(tier) + '</span></div>';
 };
 const regionChip = r => REGIONS.some(([c]) => c === r) ? `<span class="chip ${r}">${r}</span>` : "";
 const skinImg = (name, cls, extra = "") => `<img class="${cls}" src="${bust(name)}" alt="" data-bust ${extra} decoding="async">`;
@@ -705,6 +713,7 @@ function setConnection(ok, message) {
 /* ---------- Data ---------- */
 function mapPlayer(p) {
   const player = {id: p.id, name: p.minecraft_username, region: p.region || "", total: Number(p.overall_points) || 0};
+  player.retiredModes = new Set((p.retired_modes || []).map(m => String(m).toLowerCase()));
   for (const m of GAMEMODES) {
     const k = MODE_KEYS[m];
     player[`${k}_tier`] = normTier(p[`${k}_tier`] || "UNRANKED");
@@ -733,6 +742,20 @@ async function loadPlayers() {
   if (!state.loaded) rowsEl.innerHTML = '<div class="empty">Loading player rankings...</div>';
   try {
     const data = await fetchAllPlayers();
+    // Retirement is stored per mode in player_tiers, separately from the public leaderboard view.
+    const retiredResponse = await fetch(`${SUPABASE_URL}/rest/v1/player_tiers?select=player_id,mode&is_retired=eq.true&limit=10000`, {headers: {apikey: SUPABASE_KEY}});
+    if (retiredResponse.ok) {
+      const retiredRows = await retiredResponse.json();
+      const retiredByPlayer = new Map();
+      for (const row of retiredRows) {
+        if (!retiredByPlayer.has(row.player_id)) retiredByPlayer.set(row.player_id, []);
+        retiredByPlayer.get(row.player_id).push(String(row.mode).toLowerCase());
+      }
+      for (const player of data) player.retired_modes = retiredByPlayer.get(player.id) || [];
+    } else {
+      console.warn("Could not load retired tier flags:", retiredResponse.status);
+      for (const player of data) player.retired_modes = [];
+    }
     state.players = data.map(mapPlayer);
     state.byId = new Map(state.players.map(p => [p.id, p]));
     state.overall = [...state.players].sort((a, b) => b.total - a.total || a.name.localeCompare(b.name));
@@ -875,9 +898,9 @@ function renderBoard() {
     const place = rank <= 3 ? rank : "";
     const who = `<button class="profile-link" type="button" data-profile="${escapeHtml(p.id)}"><div class="person">${skinImg(p.name, "skin", 'loading="lazy"')}<div style="min-width:0"><div class="username">${escapeHtml(p.name)}</div><div class="meta">${regionChip(p.region) || "No region"}</div></div></div></button>`;
     if (mode === "Overall") {
-      return `<div class="player" data-placement="${place}"><div class="rank r${place}">${rank}</div>${who}<div class="tiers">${p.kits.map(k => `<div>${tierEmblem(k.m, k.tier, k.pts)}</div>`).join("")}</div><div class="points overall">${fmt(points)}<small>pts</small></div></div>`;
+      return `<div class="player" data-placement="${place}"><div class="rank r${place}">${rank}</div>${who}<div class="tiers">${p.kits.map(k => `<div>${tierEmblem(k.m, k.tier, k.pts, p.retiredModes.has(k.m.toLowerCase()))}</div>`).join("")}</div><div class="points overall">${fmt(points)}<small>pts</small></div></div>`;
     }
-    return `<div class="player single" data-placement="${place}"><div class="rank r${place}">${rank}</div>${who}<div class="tier-cell">${tierEmblem(mode, p[`${MODE_KEYS[mode]}_tier`], points)}</div><div class="points">${fmt(points)}<small>pts</small></div></div>`;
+    return `<div class="player single" data-placement="${place}"><div class="rank r${place}">${rank}</div>${who}<div class="tier-cell">${tierEmblem(mode, p[`${MODE_KEYS[mode]}_tier`], points, p.retiredModes.has(mode.toLowerCase()))}</div><div class="points">${fmt(points)}<small>pts</small></div></div>`;
   }).join("");
 }
 $("loadMore").addEventListener("click", () => { state.visible += PAGE_SIZE; renderBoard(); });
@@ -979,7 +1002,7 @@ function profileHtml(p, historyHtml) {
         ${tiers.map(([m, , pts]) => `<div class="profile-stat"><span class="profile-label">${escapeHtml(modeLabel(m))}</span><strong>${fmt(pts)}</strong></div>`).join("")}
       </div>
       <span class="profile-label">Competitive tiers · best to worst</span>
-      <div class="profile-modes">${kits.map(([m, t, pts]) => `<div class="profile-mode"><h3>${escapeHtml(modeLabel(m))}</h3>${tierEmblem(m, t, pts)}<div class="history-meta" style="margin-top:8px">${fmt(pts)} points</div></div>`).join("")}</div>
+      <div class="profile-modes">${kits.map(([m, t, pts]) => `<div class="profile-mode"><h3>${escapeHtml(modeLabel(m))}</h3>${tierEmblem(m, t, pts, p.retiredModes.has(m.toLowerCase()))}<div class="history-meta" style="margin-top:8px">${fmt(pts)} points</div></div>`).join("")}</div>
       <details class="profile-history"><summary>Recent test history</summary><div id="profileHistory">${historyHtml}</div></details>
     </div>`;
 }
