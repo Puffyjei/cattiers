@@ -96,16 +96,16 @@ h1,h2,h3{font-weight:400;font-family:var(--font-display);text-shadow:2px 2px 0 r
 .dot.bad{background:var(--red);box-shadow:0 0 0 2px var(--red-lo)}
 
 .podium{position:relative;display:flex;justify-content:center;align-items:flex-end;gap:18px;max-width:800px;margin:44px auto 34px}
-.podium-card{position:relative;flex:1 1 0;max-width:250px;min-width:0;display:flex;flex-direction:column;align-items:center;padding:0;border:0;background:none;color:inherit;cursor:pointer}
+.podium-card{position:relative;flex:1 1 0;max-width:250px;min-width:0;display:flex;flex-direction:column;align-items:center;padding:0;border:0;background:none;color:inherit;cursor:pointer;transform-origin:center bottom;transition:transform .15s steps(3)}
+.podium-card:hover,.podium-card:focus-visible{transform:translateY(-6px)}
 .pod-name{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:16px;font-weight:700;text-shadow:2px 2px 0 rgba(0,0,0,.6)}
 .podium-card.first .pod-name{font-size:18px;color:var(--gold)}
 .podium-card.second .pod-name{color:var(--silver)}
 .podium-card.third .pod-name{color:var(--copper)}
 .crown{position:relative;width:36px;height:20px;margin:0 auto 8px}
 .crown::before{content:"";position:absolute;left:0;top:0;width:4px;height:4px;box-shadow:0px 0px 0 #ffcf3a,16px 0px 0 #ffcf3a,32px 0px 0 #ffcf3a,0px 4px 0 #ffcf3a,4px 4px 0 #ffcf3a,12px 4px 0 #ffcf3a,16px 4px 0 #ffcf3a,20px 4px 0 #ffcf3a,28px 4px 0 #ffcf3a,32px 4px 0 #ffcf3a,0px 8px 0 #ffcf3a,4px 8px 0 #ffcf3a,8px 8px 0 #ffcf3a,12px 8px 0 #ffcf3a,16px 8px 0 #ffcf3a,20px 8px 0 #ffcf3a,24px 8px 0 #ffcf3a,28px 8px 0 #ffcf3a,32px 8px 0 #ffcf3a,0px 12px 0 #ffcf3a,4px 12px 0 #b9780f,8px 12px 0 #ffcf3a,12px 12px 0 #fff3b0,16px 12px 0 #ffcf3a,20px 12px 0 #fff3b0,24px 12px 0 #ffcf3a,28px 12px 0 #b9780f,32px 12px 0 #ffcf3a,0px 16px 0 #ffcf3a,4px 16px 0 #ffcf3a,8px 16px 0 #ffcf3a,12px 16px 0 #ffcf3a,16px 16px 0 #ffcf3a,20px 16px 0 #ffcf3a,24px 16px 0 #ffcf3a,28px 16px 0 #ffcf3a,32px 16px 0 #ffcf3a}
-.pod-skin{--bh:118px;position:relative;z-index:1;display:block;width:auto;height:var(--bh);margin:8px 0 calc(var(--bh)*var(--gap,.05)*-1);object-fit:contain;object-position:center bottom;transition:transform .15s steps(3)}
+.pod-skin{--bh:118px;position:relative;z-index:1;display:block;width:auto;height:var(--bh);margin:8px 0 calc(var(--bh)*var(--gap,.05)*-1);object-fit:contain;object-position:center bottom}
 .podium-card.first .pod-skin{--bh:158px}
-.podium-card:hover .pod-skin,.podium-card:focus-visible .pod-skin{transform:translateY(-6px)}
 .pedestal{position:relative;z-index:2;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:4px;padding-top:10px;border:3px solid #120d02;--base:#b9c2cc;--bhi:#fff;--blo:#6f7a86;background-color:var(--base);background-image:conic-gradient(rgba(255,255,255,.14) 25%,transparent 0 50%,rgba(0,0,0,.10) 0 75%,transparent 0);background-size:12px 12px;box-shadow:inset 4px 4px 0 var(--bhi),inset -4px -4px 0 var(--blo)}
 .podium-card.first .pedestal{height:132px;--base:#e9b92a;--bhi:#ffe680;--blo:#a8760a}
 .podium-card.second .pedestal{height:98px}
@@ -228,13 +228,12 @@ h1,h2,h3{font-weight:400;font-family:var(--font-display);text-shadow:2px 2px 0 r
 
 /* ---------- Champion (#1 of the selected gamemode) ---------- */
 .champion{margin-top:22px}
-.champ-card{position:relative;display:flex;flex-direction:column;align-items:center;width:100%;padding:26px 16px 22px;overflow:hidden;text-align:center;color:inherit;cursor:pointer;background:radial-gradient(ellipse 420px 230px at 50% 58%,rgba(255,207,58,.24),transparent 72%),var(--panel);border:2px solid var(--edge);box-shadow:var(--raise)}
-.champ-card:hover{background:radial-gradient(ellipse 420px 230px at 50% 58%,rgba(255,207,58,.32),transparent 72%),var(--panel2)}
+.champ-card{position:relative;display:flex;flex-direction:column;align-items:center;width:100%;padding:26px 16px 22px;overflow:hidden;text-align:center;color:inherit;cursor:pointer;background:radial-gradient(ellipse 420px 230px at 50% 58%,rgba(255,207,58,.24),transparent 72%),var(--panel);border:2px solid var(--edge);box-shadow:var(--raise);transition:transform .15s steps(3),background .12s}
+.champ-card:hover,.champ-card:focus-visible{transform:translateY(-4px);background:radial-gradient(ellipse 420px 230px at 50% 58%,rgba(255,207,58,.32),transparent 72%),var(--panel2)}
 .champ-mode{display:inline-flex;align-items:center;gap:10px;color:var(--muted);font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
 .champ-mode .mi{width:20px;height:20px}
 .champ-rank{margin-top:14px;padding:2px 18px;font-family:var(--font-display);font-size:18px;line-height:1.5;color:var(--gold);background:#070b17;border:2px solid var(--gold);box-shadow:var(--sunk);text-shadow:2px 2px 0 rgba(0,0,0,.6)}
-.champ-skin{--bh:230px;position:relative;z-index:1;display:block;width:auto;height:var(--bh);margin:10px 0 calc(var(--bh)*var(--gap,.05)*-1);object-fit:contain;object-position:center bottom;transition:transform .15s steps(3)}
-.champ-card:hover .champ-skin{transform:translateY(-6px)}
+.champ-skin{--bh:230px;position:relative;z-index:1;display:block;width:auto;height:var(--bh);margin:10px 0 calc(var(--bh)*var(--gap,.05)*-1);object-fit:contain;object-position:center bottom}
 .champ-name{position:relative;z-index:2;margin-top:10px;font-family:var(--font-display);font-size:27px;line-height:1.2;text-shadow:3px 3px 0 rgba(0,0,0,.6);overflow-wrap:anywhere}
 .champ-tier{display:inline-flex;align-items:center;gap:10px;margin-top:8px;color:var(--gold)}
 .champ-points{margin-top:4px;color:var(--muted);font-size:12px}
@@ -794,9 +793,9 @@ function renderHome() { renderPodium(); }
 function renderChampion() {
   const el = $("champion"), mode = state.mode;
   const searching = $("search").value.trim() !== "";
-  if (mode === "Overall" || searching || !state.loaded) { el.hidden = true; el.innerHTML = ""; return; }
+  if (mode === "Overall" || searching || !state.loaded) { el.hidden = true; el.innerHTML = ""; return null; }
   const {key, list} = rankingFor(mode), p = list[0], pts = p ? p[key] || 0 : 0;
-  if (!p || pts <= 0) { el.hidden = true; el.innerHTML = ""; return; }
+  if (!p || pts <= 0) { el.hidden = true; el.innerHTML = ""; return null; }
   const tier = normTier(p[`${MODE_KEYS[mode]}_tier`]), name = escapeHtml(p.name);
   el.hidden = false;
   el.innerHTML = `<button class="champ-card" type="button" data-profile="${escapeHtml(p.id)}" aria-label="${escapeHtml(modeLabel(mode))} champion: ${name}, ${tierLong(tier)}, ${fmt(pts)} points">
@@ -810,6 +809,7 @@ function renderChampion() {
     <span class="champ-points">${fmt(pts)} points</span>
   </button>`;
   snapAll(el);
+  return p.id;
 }
 // The 3D renders have a transparent strip at the bottom. Measure it and pull the figure down
 // so the body touches the pedestal (or the name) instead of floating above it.
@@ -850,11 +850,13 @@ $("hotbar").addEventListener("keydown", e => {
   setMode(next); document.querySelector(`#hotbar .slot[data-mode="${next}"]`).focus(); e.preventDefault();
 });
 function renderBoard() {
-  renderChampion();
+  const featuredChampionId = renderChampion();
   const q = $("search").value.trim().toLowerCase();
   const sort = $("sort").value, mode = state.mode;
   const {key, list: ranked, rankById} = rankingFor(mode);
   let list = q ? ranked.filter(p => p.name.toLowerCase().includes(q)) : [...ranked];
+  // The featured champion already occupies the #1 card above the table; don't list them twice.
+  if (featuredChampionId) list = list.filter(p => p.id !== featuredChampionId);
   if (sort === "name") list.sort((a, b) => a.name.localeCompare(b.name));
   if (mode === "Overall") {
     headEl.className = "tablehead";
