@@ -910,7 +910,18 @@ function renderBoard() {
   let list = q ? ranked.filter(p => p.name.toLowerCase().includes(q)) : [...ranked];
   // The featured champion already occupies the #1 card above the table; don't list them twice.
   if (featuredChampionId) list = list.filter(p => p.id !== featuredChampionId);
-  if (sort === "name") list.sort((a, b) => a.name.localeCompare(b.name));
+  if (sort === "name") list.sort((a, b) => {
+    if (mode !== "Overall") {
+      const retiredA = a.retiredModes.has(mode.toLowerCase()), retiredB = b.retiredModes.has(mode.toLowerCase());
+      if (retiredA !== retiredB) return retiredA ? 1 : -1;
+      if (retiredA && retiredB) {
+        const tierA = score[a[MODE_KEYS[mode] + "_tier"]] || 0;
+        const tierB = score[b[MODE_KEYS[mode] + "_tier"]] || 0;
+        return tierB - tierA || a.name.localeCompare(b.name);
+      }
+    }
+    return a.name.localeCompare(b.name);
+  });
   if (mode === "Overall") {
     headEl.className = "tablehead";
     headEl.innerHTML = `<div>#</div><div>Player</div><div class="col-kits">Tiers, best to worst</div><div class="col-points">Points</div>`;
