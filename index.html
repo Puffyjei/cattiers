@@ -1138,21 +1138,51 @@ async function addAdminPlayer() {
   if (!/^[A-Za-z0-9_]{3,16}$/.test(name)) return adminMessage(adminToolsMessage, "Enter a valid Minecraft Java username (3–16 letters, numbers or underscores).", "error");
   const button = $("addPlayerBtn"); button.disabled = true;
   try {
-    // "_" is a wildcard in ilike, so it must be escaped or "A_B" would also match "AxB".
-    const pattern = name.replace(/_/g, "\\_");
-    const existing = await adminRequest(`/rest/v1/players?select=id,minecraft_username&minecraft_username=ilike.${encodeURIComponent(pattern)}`);
-    let player = existing[0];
-    if (!player) {
-      const inserted = await adminRequest("/rest/v1/players", {method: "POST", headers: {Prefer: "return=representation"}, body: JSON.stringify({minecraft_username: name, ...(region ? {region} : {})})});
+    adminMessage(adminToolsMessage, "Checking the official Minecraft username...");
+    const lookup = await fetch(`https://api.mojang.com/users/profiles/minecraft/${encodeURIComponent(name)}`);
+    if (lookup.status === 204 || lookup.status === 404) throw new Error("That Minecraft username was not found by Mojang.");
+    if (!lookup.ok) throw new Error(`Mojang lookup failed (HTTP ${lookup.status}). Please try again.`);
+    const profile = await lookup.json();
+    if (!profile?.id || !profile?.name) throw new Error("Mojang returned an invalid player profile.");
+    const canonicalName = profile.name;
+    const minecraftUuid = profile.id;
+
+    const byUuid = await adminRequest(`/rest/v1/players?select=id,minecraft_username,minecraft_uuid&minecraft_uuid=eq.${encodeURIComponent(minecraftUuid)}`);
+    const byName = await adminRequest(`/rest/v1/players?select=id,minecraft_username,minecraft_uuid&minecraft_username=ilike.${encodeURIComponent(canonicalName)}`);
+    let player = byUuid[0] || byName[0];
+
+    if (byUuid[0] && byName[0] && byUuid[0].id !== byName[0].id) {
+      throw new Error("This Minecraft identity conflicts with an existing CATTIERS profile. Contact an administrator.");
+    }
+    if (player) {
+      if (player.minecraft_uuid && player.minecraft_uuid.toLowerCase() !== minecraftUuid.toLowerCase()) {
+        throw new Error("A different Minecraft UUID is already associated with this username in CATTIERS.");
+      }
+      const updated = await adminRequest(`/rest/v1/players?id=eq.${encodeURIComponent(player.id)}`, {
+        method: "PATCH",
+        headers: {Prefer: "return=representation"},
+        body: JSON.stringify({minecraft_username: canonicalName, minecraft_uuid: minecraftUuid, ...(region ? {region} : {})})
+      });
+      player = updated[0] || {...player, minecraft_username: canonicalName, minecraft_uuid: minecraftUuid};
+    } else {
+      const inserted = await adminRequest("/rest/v1/players", {
+        method: "POST",
+        headers: {Prefer: "return=representation"},
+        body: JSON.stringify({minecraft_username: canonicalName, minecraft_uuid: minecraftUuid, ...(region ? {region} : {})})
+      });
       player = inserted[0];
       if (!player) throw new Error("Player was created but Supabase did not return its ID.");
     }
-    // One request for all gamemodes instead of nine.
-    await adminRequest("/rest/v1/player_tiers?on_conflict=player_id%2Cmode", {method: "POST", headers: {Prefer: "resolution=ignore-duplicates,return=minimal"}, body: JSON.stringify(GAMEMODES.map(m => ({player_id: player.id, mode: m, tier: "UNRANKED"})))});
+
+    await adminRequest("/rest/v1/player_tiers?on_conflict=player_id%2Cmode", {
+      method: "POST",
+      headers: {Prefer: "resolution=ignore-duplicates,return=minimal"},
+      body: JSON.stringify(GAMEMODES.map(m => ({player_id: player.id, mode: m, tier: "UNRANKED"})))
+    });
     $("newPlayerName").value = "";
     await refreshAdminPlayerList(player.id);
     await loadPlayers();
-    adminMessage(adminToolsMessage, `${player.minecraft_username} is now registered in CATTIERS.`, "success");
+    adminMessage(adminToolsMessage, `${player.minecraft_username} (verified by Mojang) is now registered in CATTIERS.`, "success");
   } catch (error) { adminMessage(adminToolsMessage, error.message, "error"); }
   finally { button.disabled = false; }
 }
