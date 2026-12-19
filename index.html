@@ -454,11 +454,11 @@ img,svg{-webkit-user-drag:none;user-drag:none}
           <h3>Points per tier</h3>
           <p>Each mode contributes points according to the player's current tier.</p>
           <div class="points-grid">
-            <div><span class="tier ht1">HT1</span><b>1,000</b></div><div><span class="tier lt1">LT1</span><b>900</b></div>
-            <div><span class="tier ht2">HT2</span><b>800</b></div><div><span class="tier lt2">LT2</span><b>700</b></div>
-            <div><span class="tier ht3">HT3</span><b>600</b></div><div><span class="tier lt3">LT3</span><b>500</b></div>
-            <div><span class="tier ht4">HT4</span><b>400</b></div><div><span class="tier lt4">LT4</span><b>300</b></div>
-            <div><span class="tier ht5">HT5</span><b>200</b></div><div><span class="tier lt5">LT5</span><b>100</b></div>
+            <div><span class="tier ht1">HT1</span><b>60</b></div><div><span class="tier lt1">LT1</span><b>45</b></div>
+            <div><span class="tier ht2">HT2</span><b>30</b></div><div><span class="tier lt2">LT2</span><b>20</b></div>
+            <div><span class="tier ht3">HT3</span><b>10</b></div><div><span class="tier lt3">LT3</span><b>6</b></div>
+            <div><span class="tier ht4">HT4</span><b>4</b></div><div><span class="tier lt4">LT4</span><b>3</b></div>
+            <div><span class="tier ht5">HT5</span><b>2</b></div><div><span class="tier lt5">LT5</span><b>1</b></div>
           </div>
         </div>
       </div>
@@ -466,7 +466,8 @@ img,svg{-webkit-user-drag:none;user-drag:none}
       <div class="mode-grid" id="modeGrid"></div>
       <div class="card" style="margin-top:18px">
         <h3>Overall ranking</h3>
-        <p>Overall combines the points earned across all gamemodes. A player can have a different tier in every mode, while their Overall position reflects their combined score. The leaderboard ranks players by points; equal scores are ordered alphabetically by Minecraft username.</p>
+        <p>Overall combines the points earned across all nine gamemodes. A player can have a different tier in every mode, while their Overall position reflects their combined score. The leaderboard ranks players by points; equal scores are ordered alphabetically by Minecraft username.</p>
+        <p class="muted">Overall titles: 400+ Combat Grandmaster · 250+ Combat Master · 100+ Combat Ace · 50+ Combat Specialist · 20+ Combat Cadet · 10+ Combat Novice · below 10 Rookie.</p>
         <p class="muted">Searching or sorting the leaderboard does not change anyone's real rank. The displayed number always remains their position in the full ranking.</p>
       </div>
     </section>
@@ -655,7 +656,7 @@ const SUPABASE_KEY = "sb_publishable_IwZWKAUHs6n-p9vJAIcfNg_5rxTJzOC";
 const CATTIERS_WORKER_URL = "https://cattiers-discord-bot.joel-cresmedi.workers.dev";
 
 /* ---------- Constants ---------- */
-const score = {HT1:1000,LT1:900,HT2:800,LT2:700,HT3:600,LT3:500,HT4:400,LT4:300,HT5:200,LT5:100,UNRANKED:0};
+const score = {HT1:60,LT1:45,HT2:30,LT2:20,HT3:10,LT3:6,HT4:4,LT4:3,HT5:2,LT5:1,UNRANKED:0};
 const GAMEMODES = ["Sword","Axe","Crystal","Mace","Potions","UHC","Netherite OP","SpearMace","SMP"];
 const MODE_KEYS = {Sword:"sword",Axe:"axe",Crystal:"crystal",Mace:"mace",Potions:"potions",UHC:"uhc","Netherite OP":"netherite_op",SpearMace:"spearmace",SMP:"smp"};
 const MODE_LABELS = {"Netherite OP":"NethOP",SpearMace:"Spear"};
@@ -716,15 +717,25 @@ function setConnection(ok, message) {
 }
 
 /* ---------- Data ---------- */
+function combatTitle(points) {
+  if (points >= 400) return "Combat Grandmaster";
+  if (points >= 250) return "Combat Master";
+  if (points >= 100) return "Combat Ace";
+  if (points >= 50) return "Combat Specialist";
+  if (points >= 20) return "Combat Cadet";
+  if (points >= 10) return "Combat Novice";
+  return "Rookie";
+}
 function mapPlayer(p) {
-  const player = {id: p.id, name: p.minecraft_username, region: p.region || "", total: Number(p.overall_points) || 0};
+  const player = {id: p.id, name: p.minecraft_username, region: p.region || "", total: 0};
   player.retiredModes = new Set((p.retired_modes || []).map(m => String(m).toLowerCase()));
   for (const m of GAMEMODES) {
     const k = MODE_KEYS[m];
     player[`${k}_tier`] = normTier(p[`${k}_tier`] || "UNRANKED");
-    player[`${k}_points`] = Number(p[`${k}_points`]) || 0;
+    player[`${k}_points`] = score[player[`${k}_tier`]] || 0;
+    player.total += player[`${k}_points`];
   }
-  // Best tier first. Equal tiers keep the fixed gamemode order so the list is stable.
+  player.combatTitle = combatTitle(player.total);
   player.kits = GAMEMODES.map((m, i) => ({m, i, tier: player[`${MODE_KEYS[m]}_tier`], pts: player[`${MODE_KEYS[m]}_points`]}))
     .sort((a, b) => score[b.tier] - score[a.tier] || a.i - b.i);
   return player;
@@ -767,7 +778,7 @@ async function loadPlayers() {
           const key = MODE_KEYS[mode];
           const tier = normTier(row.tier || player[key + "_tier"] || "UNRANKED");
           player[key + "_tier"] = tier;
-          player[key + "_points"] = Number(row.points ?? player[key + "_points"]) || score[tier] || 0;
+          player[key + "_points"] = score[tier] || 0;
         }
       }
       for (const player of data) player.retired_modes = retiredByPlayer.get(player.id) || []
@@ -937,7 +948,7 @@ function renderBoard() {
   rowsEl.innerHTML = shown.map(p => {
     const rank = rankById.get(p.id) || 0, points = p[key] || 0;
     const place = rank <= 3 ? rank : "";
-    const who = `<button class="profile-link" type="button" data-profile="${escapeHtml(p.id)}"><div class="person">${skinImg(p.name, "skin", 'loading="lazy"')}<div style="min-width:0"><div class="username">${escapeHtml(p.name)}</div><div class="meta">${regionChip(p.region) || "No region"}</div></div></div></button>`;
+    const who = `<button class="profile-link" type="button" data-profile="${escapeHtml(p.id)}"><div class="person">${skinImg(p.name, "skin", 'loading="lazy"')}<div style="min-width:0"><div class="username">${escapeHtml(p.name)}</div><div class="meta">${regionChip(p.region) || "No region"}${mode === "Overall" ? ` · ${escapeHtml(p.combatTitle)}` : ""}</div></div></div></button>`;
     if (mode === "Overall") {
       return `<div class="player" data-placement="${place}"><div class="rank r${place}">${rank}</div>${who}<div class="tiers">${p.kits.map(k => `<div>${tierEmblem(k.m, k.tier, k.pts, p.retiredModes.has(k.m.toLowerCase()))}</div>`).join("")}</div><div class="points overall">${fmt(points)}<small>pts</small></div></div>`;
     }
@@ -1034,7 +1045,7 @@ function profileHtml(p, historyHtml) {
   const kits = p.kits.map(k => [k.m, k.tier, k.pts]);
   return `<div class="profile-top">
       <img class="profile-avatar" src="${bust(p.name)}" alt="" data-bust decoding="async">
-      <div><span class="profile-label">CATTIERS player profile</span><div class="profile-name">${escapeHtml(p.name)}</div><div class="profile-sub">Minecraft player · ${escapeHtml(p.region || "Region not specified")}</div></div>
+      <div><span class="profile-label">CATTIERS player profile</span><div class="profile-name">${escapeHtml(p.name)}</div><div class="profile-sub">${escapeHtml(p.combatTitle)} · Minecraft player · ${escapeHtml(p.region || "Region not specified")}</div></div>
       <button class="profile-close" type="button" data-close data-autofocus>Close ✕</button>
     </div>
     <div class="profile-body">
