@@ -1138,14 +1138,35 @@ async function addAdminPlayer() {
   if (!/^[A-Za-z0-9_]{3,16}$/.test(name)) return adminMessage(adminToolsMessage, "Enter a valid Minecraft Java username (3–16 letters, numbers or underscores).", "error");
   const button = $("addPlayerBtn"); button.disabled = true;
   try {
-    adminMessage(adminToolsMessage, "Checking the official Minecraft username...");
-    const lookup = await fetch(`https://api.mojang.com/users/profiles/minecraft/${encodeURIComponent(name)}`);
-    if (lookup.status === 204 || lookup.status === 404) throw new Error("That Minecraft username was not found by Mojang.");
-    if (!lookup.ok) throw new Error(`Mojang lookup failed (HTTP ${lookup.status}). Please try again.`);
-    const profile = await lookup.json();
-    if (!profile?.id || !profile?.name) throw new Error("Mojang returned an invalid player profile.");
-    const canonicalName = profile.name;
-    const minecraftUuid = profile.id;
+    adminMessage(adminToolsMessage, "Checking Minecraft username and official capitalization...");
+    // PlayerDB provides a browser-accessible lookup and returns the canonical current username and UUID.
+    let lookup;
+    try {
+      lookup = await fetch(`https://playerdb.co/api/player/minecraft/${encodeURIComponent(name)}`, {
+        method: "GET",
+        headers: {"Accept": "application/json"}
+      });
+    } catch {
+      throw new Error("Could not reach the Minecraft profile service. No player was created. Please try again.");
+    }
+
+    let profileResponse;
+    try { profileResponse = await lookup.json(); }
+    catch { throw new Error("The Minecraft profile service returned an invalid response. No player was created."); }
+
+    if (!lookup.ok || profileResponse?.success !== true || profileResponse?.code !== "player.found") {
+      if (profileResponse?.code === "minecraft.invalid_username" || profileResponse?.code === "minecraft.invalid_uuid") {
+        throw new Error("That Minecraft username does not exist. No player was created.");
+      }
+      throw new Error("Minecraft profile lookup failed. No player was created; please try again later.");
+    }
+
+    const profile = profileResponse?.data?.player;
+    if (!profile?.id || !profile?.username) {
+      throw new Error("The Minecraft profile service returned incomplete player data. No player was created.");
+    }
+    const canonicalName = profile.username;
+    const minecraftUuid = String(profile.id).replace(/-/g, "").toLowerCase();
 
     const byUuid = await adminRequest(`/rest/v1/players?select=id,minecraft_username,minecraft_uuid&minecraft_uuid=eq.${encodeURIComponent(minecraftUuid)}`);
     const byName = await adminRequest(`/rest/v1/players?select=id,minecraft_username,minecraft_uuid&minecraft_username=ilike.${encodeURIComponent(canonicalName)}`);
@@ -1155,7 +1176,7 @@ async function addAdminPlayer() {
       throw new Error("This Minecraft identity conflicts with an existing CATTIERS profile. Contact an administrator.");
     }
     if (player) {
-      if (player.minecraft_uuid && player.minecraft_uuid.toLowerCase() !== minecraftUuid.toLowerCase()) {
+      if (player.minecraft_uuid && player.minecraft_uuid.replace(/-/g, "").toLowerCase() !== minecraftUuid) {
         throw new Error("A different Minecraft UUID is already associated with this username in CATTIERS.");
       }
       const updated = await adminRequest(`/rest/v1/players?id=eq.${encodeURIComponent(player.id)}`, {
@@ -1182,7 +1203,7 @@ async function addAdminPlayer() {
     $("newPlayerName").value = "";
     await refreshAdminPlayerList(player.id);
     await loadPlayers();
-    adminMessage(adminToolsMessage, `${player.minecraft_username} (verified by Mojang) is now registered in CATTIERS.`, "success");
+    adminMessage(adminToolsMessage, `${player.minecraft_username} (verified Minecraft profile) is now registered in CATTIERS.`, "success");
   } catch (error) { adminMessage(adminToolsMessage, error.message, "error"); }
   finally { button.disabled = false; }
 }
