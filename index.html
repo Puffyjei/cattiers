@@ -844,7 +844,7 @@ function renderPodium() {
     </button>`;
   }).join("");
   snapAll(cards);
-  list.innerHTML = top.slice(3, 8).map((p, k) => {
+  list.innerHTML = top.slice(3, 5).map((p, k) => {
     const bt = bestTier(p);
     return `<li class="top-item" data-profile="${escapeHtml(p.id)}">
       <span class="rank">${k + 4}</span>${skinImg(p.name, "avatar", 'loading="lazy"')}
