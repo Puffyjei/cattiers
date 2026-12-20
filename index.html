@@ -728,7 +728,7 @@ function combatTitle(points) {
   return "Rookie";
 }
 function mapPlayer(p) {
-  const player = {id: p.id, name: p.minecraft_username, region: p.region || "", total: Number(p.bonus_points || 0)};
+  const player = {id: p.id, name: p.minecraft_username, region: p.region || "", total: 0};
   player.retiredModes = new Set((p.retired_modes || []).map(m => String(m).toLowerCase()));
   for (const m of GAMEMODES) {
     const k = MODE_KEYS[m];
@@ -759,12 +759,6 @@ async function loadPlayers() {
   if (!state.loaded) rowsEl.innerHTML = '<div class="empty">Loading player rankings...</div>';
   try {
     const data = await fetchAllPlayers();
-    // Bonus points live on players, while the public leaderboard view only exposes tier-derived points.
-    const bonusResponse = await fetch(`${SUPABASE_URL}/rest/v1/players?select=id,bonus_points`, {headers: {apikey: SUPABASE_KEY}});
-    if (!bonusResponse.ok) throw new Error(`Could not load bonus points: Supabase ${bonusResponse.status}: ${(await bonusResponse.text()).slice(0, 220)}`);
-    const bonusRows = await bonusResponse.json();
-    const bonusByPlayer = new Map(bonusRows.map(row => [row.id, Number(row.bonus_points || 0)]));
-    for (const player of data) player.bonus_points = bonusByPlayer.get(player.id) || 0;
     // Retirement is stored per mode in player_tiers, separately from the public leaderboard view.
     const retiredResponse = await fetch(`${SUPABASE_URL}/rest/v1/player_tiers?select=player_id,mode,tier,points&is_retired=eq.true&limit=10000`, {headers: {apikey: SUPABASE_KEY}});
     if (retiredResponse.ok) {
