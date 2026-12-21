@@ -1287,10 +1287,41 @@ async function ensurePlayerProfile(session) {
   const metadata = session?.user?.user_metadata || {};
   const username = metadata.minecraft_username || "", region = metadata.region || null;
   if (username) {
-    const response = await fetch(`${SUPABASE_URL}/rest/v1/rpc/register_cattiers_player`, {method: "POST", headers: {apikey: SUPABASE_KEY, Authorization: `Bearer ${session.access_token}`, "Content-Type": "application/json"}, body: JSON.stringify({p_minecraft_username: username, p_region: region})});
+    // Resolve the official Minecraft username and UUID before registering the CATTIERS profile.
+    let lookup;
+    try {
+      lookup = await fetch(`https://playerdb.co/api/player/minecraft/${encodeURIComponent(username)}`, {
+        method: "GET",
+        headers: {"Accept": "application/json"}
+      });
+    } catch {
+      throw new Error("Could not reach the Minecraft profile service. Please try again.");
+    }
+    const profileResponse = await lookup.json().catch(() => ({}));
+    if (!lookup.ok || profileResponse?.success !== true || profileResponse?.code !== "player.found") {
+      throw new Error("That Minecraft username could not be verified. Please check it and try again.");
+    }
+    const profile = profileResponse?.data?.player;
+    if (!profile?.id || !profile?.username) {
+      throw new Error("The Minecraft profile service returned incomplete data. Please try again.");
+    }
+    const minecraftUuid = String(profile.id).replace(/-/g, "").toLowerCase();
+    if (!/^[0-9a-f]{32}$/.test(minecraftUuid)) {
+      throw new Error("The Minecraft profile service returned an invalid UUID. Please try again.");
+    }
+    const response = await fetch(`${SUPABASE_URL}/rest/v1/rpc/register_cattiers_player`, {
+      method: "POST",
+      headers: {apikey: SUPABASE_KEY, Authorization: `Bearer ${session.access_token}`, "Content-Type": "application/json"},
+      body: JSON.stringify({
+        p_auth_user_id: session.user.id,
+        p_minecraft_username: profile.username,
+        p_minecraft_uuid: minecraftUuid,
+        p_region: region
+      })
+    });
     const result = await response.json().catch(() => ({}));
-    if (!response.ok) throw new Error(result.message || result.details || "Could not create your CATTIERS player profile.");
-    playerMinecraftUsername = username; setAccountView(true); return;
+    if (!response.ok) throw new Error(result.message || result.details || result.hint || "Could not create your CATTIERS player profile.");
+    playerMinecraftUsername = profile.username; setAccountView(true); return;
   }
   // Older accounts may not have the Minecraft username in Auth metadata.
   const response = await fetch(`${SUPABASE_URL}/rest/v1/players?select=minecraft_username&auth_user_id=eq.${encodeURIComponent(session.user.id)}&limit=1`, {headers: {apikey: SUPABASE_KEY, Authorization: `Bearer ${session.access_token}`}});
