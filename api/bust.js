@@ -1,15 +1,56 @@
 module.exports = async function handler(req, res) {
-  const username = typeof req.query.username === "string" ? req.query.username : "";
+  const username = typeof req.query.username === "string" ? req.query.username.trim() : "";
 
   if (!/^[A-Za-z0-9_]{1,16}$/.test(username)) {
     return res.status(400).send("Invalid Minecraft username");
   }
 
   try {
-    // Use Crafty's documented default bust endpoint. The direct URL works
-    // without query parameters, so do not append width, height or size here.
+    // Resolve the player's current Mojang profile and skin texture first.
+    // Rendering by texture hash prevents a stale username-to-skin lookup.
+    const lookup = await fetch(
+      `https://api.mojang.com/users/profiles/minecraft/${encodeURIComponent(username)}`,
+      { headers: { "Accept": "application/json" }, cache: "no-store" }
+    );
+    if (!lookup.ok) {
+      return res.status(lookup.status === 404 ? 404 : 502).send("Minecraft profile could not be found");
+    }
+
+    const player = await lookup.json();
+    const uuid = String(player.id || "").replace(/-/g, "").toLowerCase();
+    if (!/^[0-9a-f]{32}$/.test(uuid)) {
+      return res.status(502).send("Mojang returned an invalid player UUID");
+    }
+
+    const profileResponse = await fetch(
+      `https://sessionserver.mojang.com/session/minecraft/profile/${uuid}`,
+      { headers: { "Accept": "application/json" }, cache: "no-store" }
+    );
+    if (!profileResponse.ok) {
+      return res.status(502).send("Could not load the current Minecraft skin");
+    }
+
+    const profile = await profileResponse.json();
+    const property = Array.isArray(profile.properties)
+      ? profile.properties.find(item => item.name === "textures")
+      : null;
+    if (!property || !property.value) {
+      return res.status(404).send("No Minecraft skin texture was found");
+    }
+
+    const decoded = JSON.parse(Buffer.from(property.value, "base64").toString("utf8"));
+    const skinUrl = decoded && decoded.textures && decoded.textures.SKIN
+      ? decoded.textures.SKIN.url
+      : null;
+    const textureHash = skinUrl && skinUrl.match(/^https:\/\/textures\.minecraft\.net\/texture\/([0-9a-f]{64})$/i)?.[1];
+    if (!textureHash) {
+      return res.status(404).send("The Minecraft profile has no valid skin texture");
+    }
+
+    // Crafty caches renders by immutable texture hash, so a changed skin
+    // naturally gets a different render URL even when the username is unchanged.
     const upstream = await fetch(
-      `https://render.crafty.gg/3d/bust/${encodeURIComponent(username)}`,
+      `https://render.crafty.gg/3d/bust/${textureHash}`,
       {
         headers: {
           "Accept": "image/avif,image/webp,image/png,image/*,*/*;q=0.8",
@@ -19,14 +60,13 @@ module.exports = async function handler(req, res) {
     );
 
     if (!upstream.ok) {
-      console.error("Crafty returned HTTP", upstream.status, "for", username);
-      return res.status(502).send(`Crafty upstream returned HTTP ${upstream.status}`);
+      console.error("Crafty returned HTTP", upstream.status, "for texture", textureHash);
+      return res.status(502).send("Crafty skin renderer is unavailable");
     }
 
     const image = Buffer.from(await upstream.arrayBuffer());
     const contentType = upstream.headers.get("content-type") || "image/webp";
     if (!contentType.startsWith("image/")) {
-      console.error("Crafty returned non-image content:", contentType);
       return res.status(502).send("Crafty did not return an image");
     }
 
@@ -36,7 +76,7 @@ module.exports = async function handler(req, res) {
     res.setHeader("X-Content-Type-Options", "nosniff");
     return res.status(200).send(image);
   } catch (error) {
-    console.error("CATTIERS bust proxy error:", error);
-    return res.status(502).send("Could not retrieve player bust");
+    console.error("CATTIERS current skin bust error:", error);
+    return res.status(502).send("Could not retrieve the current Minecraft skin");
   }
 };
