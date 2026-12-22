@@ -31,7 +31,7 @@ module.exports = async function handler(req, res) {
     }
 
     res.setHeader("Content-Type", contentType);
-    res.setHeader("Cache-Control", "public, s-maxage=3600, stale-while-revalidate=86400");
+    res.setHeader("Cache-Control", "public, s-maxage=60, stale-while-revalidate=300");
     res.setHeader("Cross-Origin-Resource-Policy", "same-origin");
     res.setHeader("X-Content-Type-Options", "nosniff");
     return res.status(200).send(image);

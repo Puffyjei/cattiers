@@ -676,7 +676,7 @@ const tierLong = t => t === "UNRANKED" ? "Unranked" : `${t[0] === "H" ? "High" :
 const tierClass = t => "tier " + (t === "UNRANKED" ? "unranked" : t.toLowerCase());
 const tierText = t => t === "UNRANKED" ? "-" : t;
 const fmt = n => Number(n || 0).toLocaleString("en-US");
-const bust = name => `/api/bust?username=${encodeURIComponent(name)}`;
+const bust = name => `/api/bust?username=${encodeURIComponent(name)}&v=2`;
 
 // Icons are decoded once into short blob: URLs so thousands of <img> tags stay small.
 function toBlobUrl(uri) {
@@ -699,71 +699,16 @@ const tierEmblem = (m, tier, pts, retired = false) => {
   return '<div class="tier-emblem' + (retired ? ' retired' : '') + '" data-tip="' + escapeHtml(tip) + '" role="img" aria-label="' + escapeHtml(tip) + '"><span class="slot-ico">' + modeIcon(m) + '</span>' + (retired ? '<span class="retired-label">Retired</span>' : '') + '<span class="' + tierClass(tier) + '">' + tierText(tier) + '</span></div>';
 };
 const regionChip = r => REGIONS.some(([c]) => c === r) ? `<span class="chip ${r}">${r}</span>` : "";
-const skinImg = (name, cls, extra = "") => `<img class="${cls}" src="${bust(name)}" alt="" data-bust data-skin3d-name="${escapeHtml(name)}" ${extra} decoding="async">`;
+const skinImg = (name, cls, extra = "") => `<img class="${cls}" src="${bust(name)}" alt="" data-bust ${extra} decoding="async">`;
 
-// Upgrade existing bust images to live 3D skin renders when the viewer is available.
-// The original bust remains as a graceful fallback if Mojang or the 3D library is unavailable.
-let skinViewerLibraryPromise;
-function loadSkinViewerLibrary() {
-  if (window.skinview3d) return Promise.resolve();
-  if (!skinViewerLibraryPromise) skinViewerLibraryPromise = new Promise((resolve, reject) => {
-    const script = document.createElement("script");
-    script.src = "https://cdn.jsdelivr.net/npm/skinview3d@3.4.2/bundles/skinview3d.bundle.js";
-    script.onload = resolve; script.onerror = () => reject(new Error("Skin renderer unavailable"));
-    document.head.appendChild(script);
-  });
-  return skinViewerLibraryPromise;
-}
-const activeSkinViewers = new WeakMap();
-async function hydrateSkinImage(img) {
-  if (!img || img.dataset.skin3dReady || img.dataset.skin3dLoading) return;
-  img.dataset.skin3dLoading = "1";
-  try {
-    await loadSkinViewerLibrary();
-    const response = await fetch("/api/skin-texture?username=" + encodeURIComponent(img.dataset.skin3dName));
-    const data = await response.json();
-    if (!response.ok || !data.skinUrl || !img.isConnected) throw new Error("Skin unavailable");
-    const canvas = document.createElement("canvas");
-    canvas.className = img.className;
-    canvas.width = 256; canvas.height = 256;
-    canvas.setAttribute("aria-label", img.dataset.skin3dName + " Minecraft skin");
-    canvas.dataset.skin3dReady = "1";
-    img.replaceWith(canvas);
-    const viewer = new skinview3d.SkinViewer({canvas, width:256, height:256, skin:data.skinUrl, fov:34, zoom:0.92, enableControls:false});
-    viewer.autoRotate = false; viewer.animation = null;
-    viewer.globalLight.intensity = 1.8; viewer.cameraLight.intensity = 0.55;
-    viewer.renderer.setClearColor(0x000000, 0);
-    viewer.playerObject.rotation.y = 0.22;
-    activeSkinViewers.set(canvas, viewer);
-    const showPose = hovering => {
-      const skin = viewer.playerObject.skin;
-      const arm = skin && skin.rightArm;
-      if (arm) arm.rotation.z = hovering ? -1.05 : -0.10;
-      viewer.playerObject.rotation.y = hovering ? 0.72 : 0.22;
-      if (skin && skin.head) skin.head.rotation.y = hovering ? -0.22 : 0;
-    };
-    canvas.addEventListener("pointerenter", () => showPose(true));
-    canvas.addEventListener("pointerleave", () => showPose(false));
-  } catch (error) {
-    img.dataset.skin3dFailed = "1";
-    img.dataset.failed = "1";
-    if (img.isConnected) img.src = FALLBACK_HEAD;
-  } finally {
-    if (img) delete img.dataset.skin3dLoading;
-  }
-}
-function hydrateSkinImages(root = document) {
-  root.querySelectorAll("img[data-skin3d-name]:not([data-skin3d-ready]):not([data-skin3d-failed])").forEach(hydrateSkinImage);
-}
-const skinHydrationObserver = new MutationObserver(() => hydrateSkinImages());
-skinHydrationObserver.observe(document.documentElement, {childList:true, subtree:true});
-document.addEventListener("DOMContentLoaded", () => hydrateSkinImages());
-hydrateSkinImages();
-
-// If a fallback image itself fails, use the built-in pixel head.
+// Keep the lightweight Crafty bust renderer. Use the original player username so
+// Crafty can resolve the current Minecraft skin instead of a stale stored texture.
 document.addEventListener("error", e => {
   const img = e.target;
-  if (img && img.tagName === "IMG" && img.hasAttribute("data-bust") && !img.dataset.failed) { img.dataset.failed = "1"; img.src = FALLBACK_HEAD; }
+  if (img && img.tagName === "IMG" && img.hasAttribute("data-bust") && !img.dataset.failed) {
+    img.dataset.failed = "1";
+    img.src = FALLBACK_HEAD;
+  }
 }, true);
 
 /* ---------- State ---------- */
