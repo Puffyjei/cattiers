@@ -676,46 +676,9 @@ const tierLong = t => t === "UNRANKED" ? "Unranked" : `${t[0] === "H" ? "High" :
 const tierClass = t => "tier " + (t === "UNRANKED" ? "unranked" : t.toLowerCase());
 const tierText = t => t === "UNRANKED" ? "-" : t;
 const fmt = n => Number(n || 0).toLocaleString("en-US");
-const bust = (name, pose = "default") => `https://skinrender.dev/render/${encodeURIComponent(name)}/bust?size=256&pose=${pose}&default=auto`;
+const bust = name => `/api/bust?username=${encodeURIComponent(name)}`;
 
-// Icons are decoded once into short blob: URLs so thousands of <img> tags stay small.
-function toBlobUrl(uri) {
-  try {
-    const [meta, b64] = uri.split(",");
-    const mime = meta.slice(5, meta.indexOf(";"));
-    const bin = atob(b64), arr = new Uint8Array(bin.length);
-    for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
-    return URL.createObjectURL(new Blob([arr], {type: mime}));
-  } catch { return uri; }
-}
-const ICONS = {};
-for (const [m, src] of Object.entries(RAW_ICONS)) ICONS[m] = src.startsWith("data:") ? toBlobUrl(src) : src;
-const modeIcon = m => ICONS[m] ? `<img class="mi" src="${ICONS[m]}" alt="" width="26" height="26" decoding="async">` : `<span class="mi" aria-hidden="true">◆</span>`;
-const modeHeader = m => `<div class="mode-header" title="${escapeHtml(modeLabel(m))}">${modeIcon(m)}</div>`;
-const tierEmblem = (m, tier, pts, retired = false) => {
-  tier = normTier(tier);
-  const tierInfo = tier === "UNRANKED" ? "Unranked" : tier + " · " + modeLabel(m) + (pts != null ? " · " + fmt(pts) + " pts" : "");
-  const tip = (retired ? "Retired · " : "") + tierInfo;
-  return '<div class="tier-emblem' + (retired ? ' retired' : '') + '" data-tip="' + escapeHtml(tip) + '" role="img" aria-label="' + escapeHtml(tip) + '"><span class="slot-ico">' + modeIcon(m) + '</span>' + (retired ? '<span class="retired-label">Retired</span>' : '') + '<span class="' + tierClass(tier) + '">' + tierText(tier) + '</span></div>';
-};
-const regionChip = r => REGIONS.some(([c]) => c === r) ? `<span class="chip ${r}">${r}</span>` : "";
-const skinImg = (name, cls, extra = "") => `<img class="${cls}" src="${bust(name)}" data-default-src="${bust(name)}" data-hover-src="${bust(name, "salute")}" alt="" data-bust ${extra} decoding="async">`;
-
-// Switch the 3D player bust to a salute while its image is hovered.
-function setSkinPose(img, hovering) {
-  if (!img || !img.hasAttribute("data-bust")) return;
-  const next = hovering ? img.dataset.hoverSrc : img.dataset.defaultSrc;
-  if (next && img.getAttribute("src") !== next) img.src = next;
-}
-document.addEventListener("pointerover", e => {
-  const img = e.target.closest?.("img[data-bust]");
-  if (img && !img.contains(e.relatedTarget)) setSkinPose(img, true);
-}, true);
-document.addEventListener("pointerout", e => {
-  const img = e.target.closest?.("img[data-bust]");
-  if (img && !img.contains(e.relatedTarget)) setSkinPose(img, false);
-}, true);
-
+// Keep the existing Crafty bust renderer; no hover pose switching.
 // If the 3D render cannot be loaded, show a small pixel head instead of a broken image.
 document.addEventListener("error", e => {
   const img = e.target;
