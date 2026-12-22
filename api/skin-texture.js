@@ -1,18 +1,30 @@
 module.exports = async function handler(req, res) {
-  const uuid = typeof req.query.uuid === "string"
-    ? req.query.uuid.replace(/-/g, "").toLowerCase()
-    : "";
-
-  if (!/^[0-9a-f]{32}$/.test(uuid)) {
-    return res.status(400).json({ error: "Invalid Minecraft UUID" });
-  }
+  const rawUuid = typeof req.query.uuid === "string" ? req.query.uuid : "";
+  const username = typeof req.query.username === "string" ? req.query.username.trim() : "";
+  let uuid = rawUuid.replace(/-/g, "").toLowerCase();
 
   try {
+    if (!uuid && /^[A-Za-z0-9_]{1,16}$/.test(username)) {
+      const lookup = await fetch(
+        `https://api.mojang.com/users/profiles/minecraft/${encodeURIComponent(username)}`,
+        { headers: { "Accept": "application/json" } }
+      );
+      if (!lookup.ok) {
+        return res.status(lookup.status === 404 ? 404 : 502)
+          .json({ error: "Minecraft profile could not be found" });
+      }
+      const profile = await lookup.json();
+      uuid = String(profile.id || "").replace(/-/g, "").toLowerCase();
+    }
+
+    if (!/^[0-9a-f]{32}$/.test(uuid)) {
+      return res.status(400).json({ error: "Provide a valid Minecraft UUID or username" });
+    }
+
     const response = await fetch(
       `https://sessionserver.mojang.com/session/minecraft/profile/${uuid}`,
       { headers: { "Accept": "application/json" } }
     );
-
     if (!response.ok) {
       return res.status(response.status === 404 ? 404 : 502)
         .json({ error: "Minecraft profile could not be loaded" });
@@ -22,7 +34,6 @@ module.exports = async function handler(req, res) {
     const property = Array.isArray(profile.properties)
       ? profile.properties.find(item => item.name === "textures")
       : null;
-
     if (!property || !property.value) {
       return res.status(404).json({ error: "No skin texture was found" });
     }
@@ -31,9 +42,7 @@ module.exports = async function handler(req, res) {
     const skinUrl = decoded && decoded.textures && decoded.textures.SKIN
       ? decoded.textures.SKIN.url
       : null;
-
-    if (!skinUrl || !skinUrl.startsWith("http://textures.minecraft.net/texture/") &&
-        !skinUrl.startsWith("https://textures.minecraft.net/texture/")) {
+    if (!skinUrl || !/^https?:\/\/textures\.minecraft\.net\/texture\//.test(skinUrl)) {
       return res.status(404).json({ error: "Minecraft profile has no skin texture" });
     }
 
