@@ -38,13 +38,22 @@ module.exports = async function handler(req, res) {
 
     const decoded = JSON.parse(Buffer.from(property.value, "base64").toString("utf8"));
     const skinUrl = decoded?.textures?.SKIN?.url || "";
-    const match = skinUrl.match(/^https:\/\/textures\.minecraft\.net\/texture\/([0-9a-f]{64})$/i);
-    if (!match) {
+    // Accept Mojang texture URLs with either HTTP scheme and optional URL suffixes.
+    let textureHash = "";
+    try {
+      const parsedSkinUrl = new URL(skinUrl);
+      if (parsedSkinUrl.hostname.toLowerCase() === "textures.minecraft.net") {
+        const textureMatch = parsedSkinUrl.pathname.match(/^\/texture\/([0-9a-f]{64})\/?$/i);
+        textureHash = textureMatch?.[1] || "";
+      }
+    } catch {}
+    if (!textureHash) {
+      console.error("Mojang returned an unexpected skin URL format:", skinUrl);
       return res.status(404).send("The Minecraft profile has no valid skin texture");
     }
 
     // Crafty caches by immutable texture hash, so each new skin gets a new render.
-    const upstream = await fetch(`https://render.crafty.gg/3d/bust/${match[1]}`, {
+    const upstream = await fetch(`https://render.crafty.gg/3d/bust/${textureHash}`, {
       headers: {
         "Accept": "image/avif,image/webp,image/png,image/*,*/*;q=0.8",
         "User-Agent": "CATTIERS/1.0 (+https://cattiers.vercel.app)"
