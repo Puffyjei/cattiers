@@ -676,7 +676,7 @@ const tierLong = t => t === "UNRANKED" ? "Unranked" : `${t[0] === "H" ? "High" :
 const tierClass = t => "tier " + (t === "UNRANKED" ? "unranked" : t.toLowerCase());
 const tierText = t => t === "UNRANKED" ? "-" : t;
 const fmt = n => Number(n || 0).toLocaleString("en-US");
-const bust = name => `/api/bust?username=${encodeURIComponent(name)}&v=2`;
+const bust = name => `/api/bust?username=${encodeURIComponent(name)}&v=3`;
 
 // Icons are decoded once into short blob: URLs so thousands of <img> tags stay small.
 function toBlobUrl(uri) {
