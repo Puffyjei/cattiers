@@ -54,13 +54,14 @@ module.exports = async function handler(req, res) {
 
     // Crafty caches by immutable texture hash, so each new skin gets a new render.
     const upstream = await fetch(`https://render.crafty.gg/3d/bust/${textureHash}`, {
+      cache: "no-store",
       headers: {
         "Accept": "image/avif,image/webp,image/png,image/*,*/*;q=0.8",
         "User-Agent": "CATTIERS/1.0 (+https://cattiers.vercel.app)"
       }
     });
     if (!upstream.ok) {
-      console.error("Crafty returned HTTP", upstream.status, "for texture", match[1]);
+      console.error("Crafty returned HTTP", upstream.status, "for texture", textureHash);
       return res.status(502).send("Crafty skin renderer is unavailable");
     }
 
@@ -71,7 +72,7 @@ module.exports = async function handler(req, res) {
     }
 
     res.setHeader("Content-Type", contentType);
-    res.setHeader("Cache-Control", "public, s-maxage=60, stale-while-revalidate=300");
+    res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate, proxy-revalidate, max-age=0");
     res.setHeader("Cross-Origin-Resource-Policy", "same-origin");
     res.setHeader("X-Content-Type-Options", "nosniff");
     return res.status(200).send(image);
