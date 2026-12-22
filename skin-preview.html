@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>CATTIERS · 3D Skin Preview</title>
+  <title>CATTIERS · Minecraft Skin Pose Preview</title>
   <style>
     :root { color-scheme: dark; font-family: Inter, ui-sans-serif, system-ui, sans-serif; }
     * { box-sizing: border-box; }
@@ -21,7 +21,7 @@
       border: 1px solid #37304f; border-radius: 22px;
       background: linear-gradient(180deg, rgba(28,24,49,.68), rgba(11,10,23,.9));
       box-shadow: 0 24px 70px rgba(0,0,0,.38), inset 0 1px rgba(255,255,255,.04);
-      display: grid; place-items: center; cursor: default;
+      display: grid; place-items: center;
     }
     .stage:after {
       content: ""; position: absolute; width: 150px; height: 18px; bottom: 34px;
@@ -38,7 +38,7 @@
   <main class="preview">
     <div class="eyebrow">CATTIERS · experimental preview</div>
     <h1 id="player">Zairuvo</h1>
-    <p class="hint">Move the pointer over the model to rotate it.</p>
+    <p class="hint">Default pose · hover to switch to the alternate pose</p>
     <div class="stage" id="stage">
       <canvas id="skin-canvas"></canvas>
     </div>
@@ -54,6 +54,33 @@
     const statusEl = document.getElementById("status");
     const stage = document.getElementById("stage");
     document.getElementById("player").textContent = name;
+
+    // Pose values are independently re-created from the visible MCPVP pose settings.
+    // Angles are in degrees and are applied to the individual Minecraft body parts.
+    const poses = {
+      normal: {
+        model: [3, 26, -1],
+        head: [-13, 0, 0],
+        leftArm: [0, 5, 6],
+        rightArm: [0, 2, -6],
+        leftLeg: [-5, 10, 3],
+        rightLeg: [0, -10, -4]
+      },
+      hover: {
+        model: [-9, 45, 0],
+        head: [-1, -44, 0],
+        leftArm: [-13, 0, 7],
+        rightArm: [-99, 0, -54],
+        leftLeg: [-8, 9, 4],
+        rightLeg: [3, -3, -2]
+      }
+    };
+
+    const radians = degrees => degrees * Math.PI / 180;
+    const setRotation = (object, angles) => {
+      if (!object || !object.rotation) return;
+      object.rotation.set(...angles.map(radians));
+    };
 
     async function startPreview() {
       if (!window.skinview3d) throw new Error("3D viewer library did not load");
@@ -72,33 +99,65 @@
       });
       viewer.autoRotate = false;
       viewer.animation = null;
-      viewer.globalLight.intensity = 2.1;
-      viewer.cameraLight.intensity = 0.65;
+      viewer.globalLight.intensity = 1.8;
+      viewer.cameraLight.intensity = 0.55;
       viewer.renderer.setClearColor(0x000000, 0);
-      viewer.playerObject.rotation.y = 0.24;
 
-      let target = 0.24;
+      const applyPose = poseName => {
+        const pose = poses[poseName];
+        const player = viewer.playerObject;
+        const skin = player.skin;
+        setRotation(player, pose.model);
+        setRotation(skin && skin.head, pose.head);
+        setRotation(skin && skin.leftArm, pose.leftArm);
+        setRotation(skin && skin.rightArm, pose.rightArm);
+        setRotation(skin && skin.leftLeg, pose.leftLeg);
+        setRotation(skin && skin.rightLeg, pose.rightLeg);
+      };
+
+      applyPose("normal");
+      let current = "normal";
       let frame = 0;
-      function easeRotation() {
-        const current = viewer.playerObject.rotation.y;
-        const delta = target - current;
-        if (Math.abs(delta) > 0.002) {
-          viewer.playerObject.rotation.y = current + delta * 0.13;
-          frame = requestAnimationFrame(easeRotation);
-        } else {
-          viewer.playerObject.rotation.y = target;
-          frame = 0;
+      let target = "normal";
+
+      function animatePose() {
+        const player = viewer.playerObject;
+        const skin = player.skin;
+        const pose = poses[target];
+        const parts = [
+          [player, pose.model],
+          [skin && skin.head, pose.head],
+          [skin && skin.leftArm, pose.leftArm],
+          [skin && skin.rightArm, pose.rightArm],
+          [skin && skin.leftLeg, pose.leftLeg],
+          [skin && skin.rightLeg, pose.rightLeg]
+        ];
+        let moving = false;
+        for (const [object, angles] of parts) {
+          if (!object || !object.rotation) continue;
+          const values = angles.map(radians);
+          for (const axis of ["x", "y", "z"]) {
+            const delta = values[["x", "y", "z"].indexOf(axis)] - object.rotation[axis];
+            if (Math.abs(delta) > 0.002) {
+              object.rotation[axis] += delta * 0.16;
+              moving = true;
+            } else {
+              object.rotation[axis] = values[["x", "y", "z"].indexOf(axis)];
+            }
+          }
         }
+        if (moving) frame = requestAnimationFrame(animatePose);
+        else { frame = 0; current = target; }
       }
-      stage.addEventListener("pointerenter", () => {
-        target = 1.18;
-        if (!frame) frame = requestAnimationFrame(easeRotation);
-      });
-      stage.addEventListener("pointerleave", () => {
-        target = 0.24;
-        if (!frame) frame = requestAnimationFrame(easeRotation);
-      });
-      statusEl.textContent = "Loaded · hover to turn the model to a side angle";
+
+      function switchPose(next) {
+        target = next;
+        if (!frame) frame = requestAnimationFrame(animatePose);
+      }
+
+      stage.addEventListener("pointerenter", () => switchPose("hover"));
+      stage.addEventListener("pointerleave", () => switchPose("normal"));
+      statusEl.textContent = "Loaded · hover to switch poses";
     }
 
     startPreview().catch(error => {
