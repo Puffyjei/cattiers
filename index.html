@@ -391,6 +391,25 @@ input,textarea,[contenteditable="true"]{-webkit-user-select:text;user-select:tex
 img,svg{-webkit-user-drag:none;user-drag:none}
 .tier-emblem .retired-label{font-size:9px;font-weight:700;line-height:1;color:#ff9aa6;letter-spacing:.04em;text-transform:uppercase}
 .tier-emblem.retired .tier{opacity:.9}
+
+/* Filas del ranking más grandes (solo en ordenador) */
+@media(min-width:1100px){
+  #rankingsPage, #rankingsPage .container{--maxw:1380px}
+  .tablehead,.player{grid-template-columns:72px minmax(250px,1.4fr) minmax(0,3.2fr) 118px}
+  .tablehead.single,.player.single{grid-template-columns:72px minmax(250px,1.4fr) 96px 118px}
+  .player{min-height:110px;margin-bottom:14px}
+  .player .rank{font-size:26px}
+  .player .person{gap:20px}
+  .player .skin{width:84px;height:94px}
+  .player .username{font-size:20px}
+  .player .meta{margin-top:6px;font-size:13px}
+  .player .chip{font-size:12px;line-height:18px}
+  .player .tier-emblem{gap:6px}
+  .player .tier-emblem .slot-ico{width:46px;height:46px}
+  .player .tier-emblem .mi{width:32px;height:32px}
+  .player .tier{min-width:46px;padding:0 4px;font-size:13px;line-height:20px}
+  .player .points{font-size:18px}
+}
 </style>
 </head>
 <body>
