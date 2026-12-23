@@ -9,7 +9,7 @@
   const POSES = [
     {body: [14, 24, 0],  head: [-3, -9, 0],  rightArm: [3, 0, -5],    leftArm: [-3, 0, 5]},
     {body: [6, 38, 0],   head: [0, -32, 0],  rightArm: [-95, 0, -42], leftArm: [-10, 0, 7]},
-    {body: [4, -92, 0],  head: [4, 12, 0],   rightArm: [-28, 0, -5],  leftArm: [38, 0, 8]}
+    {body: [4, -92, 0],  head: [4, 12, 0],   rightArm: [32, 0, 4],    leftArm: [32, 0, -4]}
   ];
 
   // [x, y, ancho, alto, fondo] dentro de la textura de 64x64
@@ -135,8 +135,8 @@
     const camera = new THREE.PerspectiveCamera(30, 1, 1, 500);
     camera.position.set(0, 4, 70);
     camera.lookAt(0, 4, 0);
-    scene.add(new THREE.AmbientLight(0xffffff, .72));
-    const sun = new THREE.DirectionalLight(0xffffff, .5);
+    scene.add(new THREE.AmbientLight(0xffffff, .66));
+    const sun = new THREE.DirectionalLight(0xffffff, .42);
     sun.position.set(30, 50, 60);
     scene.add(sun);
     gl = {renderer, scene, camera};
