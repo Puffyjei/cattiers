@@ -648,6 +648,8 @@ img,svg{-webkit-user-drag:none;user-drag:none}
   <section class="profile-card"><div id="profileContent"></div></section>
 </div>
 
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="/skin-renderer.js"></script>
 <script>
 "use strict";
 // CATTIERS public database connection.
@@ -676,7 +678,6 @@ const tierLong = t => t === "UNRANKED" ? "Unranked" : `${t[0] === "H" ? "High" :
 const tierClass = t => "tier " + (t === "UNRANKED" ? "unranked" : t.toLowerCase());
 const tierText = t => t === "UNRANKED" ? "-" : t;
 const fmt = n => Number(n || 0).toLocaleString("en-US");
-const bust = name => `/api/bust?username=${encodeURIComponent(name)}&v=3`;
 
 // Icons are decoded once into short blob: URLs so thousands of <img> tags stay small.
 function toBlobUrl(uri) {
@@ -699,17 +700,7 @@ const tierEmblem = (m, tier, pts, retired = false) => {
   return '<div class="tier-emblem' + (retired ? ' retired' : '') + '" data-tip="' + escapeHtml(tip) + '" role="img" aria-label="' + escapeHtml(tip) + '"><span class="slot-ico">' + modeIcon(m) + '</span>' + (retired ? '<span class="retired-label">Retired</span>' : '') + '<span class="' + tierClass(tier) + '">' + tierText(tier) + '</span></div>';
 };
 const regionChip = r => REGIONS.some(([c]) => c === r) ? `<span class="chip ${r}">${r}</span>` : "";
-const skinImg = (name, cls, extra = "") => `<img class="${cls}" src="${bust(name)}" alt="" data-bust ${extra} decoding="async">`;
-
-// Keep the lightweight Crafty bust renderer. Use the original player username so
-// Crafty can resolve the current Minecraft skin instead of a stale stored texture.
-document.addEventListener("error", e => {
-  const img = e.target;
-  if (img && img.tagName === "IMG" && img.hasAttribute("data-bust") && !img.dataset.failed) {
-    img.dataset.failed = "1";
-    img.src = FALLBACK_HEAD;
-  }
-}, true);
+const skinImg = (name, cls, extra = "") => `<img class="${cls}" src="${FALLBACK_HEAD}" alt="" data-skin="${escapeHtml(name)}" ${extra} decoding="async">`;
 
 /* ---------- State ---------- */
 const state = {mode: "Overall", players: [], byId: new Map(), overall: [], rankCache: new Map(), visible: PAGE_SIZE, loaded: false};
@@ -1050,7 +1041,7 @@ function profileHtml(p, historyHtml) {
   const tiers = GAMEMODES.map(m => [m, p[`${MODE_KEYS[m]}_tier`], p[`${MODE_KEYS[m]}_points`]]);
   const kits = p.kits.map(k => [k.m, k.tier, k.pts]);
   return `<div class="profile-top">
-      <img class="profile-avatar" src="${bust(p.name)}" alt="" data-bust decoding="async">
+      <img class="profile-avatar" src="${FALLBACK_HEAD}" alt="" data-skin="${escapeHtml(p.name)}" decoding="async">
       <div><span class="profile-label">CATTIERS player profile</span><div class="profile-name">${escapeHtml(p.name)}</div><div class="profile-sub">${escapeHtml(p.combatTitle)} · Minecraft player · ${escapeHtml(p.region || "Region not specified")}</div></div>
       <button class="profile-close" type="button" data-close data-autofocus>Close ✕</button>
     </div>
@@ -1186,7 +1177,7 @@ async function addAdminPlayer() {
     const minecraftUuid = String(profile.id).replace(/-/g, "").toLowerCase();
 
     const byUuid = await adminRequest(`/rest/v1/players?select=id,minecraft_username,minecraft_uuid&minecraft_uuid=eq.${encodeURIComponent(minecraftUuid)}`);
-    const byName = await adminRequest(`/rest/v1/players?select=id,minecraft_username,minecraft_uuid&minecraft_username=ilike.${encodeURIComponent(canonicalName)}`);
+    const byName = await adminRequest(`/rest/v1/players?select=id,minecraft_username,minecraft_uuid&minecraft_username=ilike.${encodeURIComponent(canonicalName.replace(/_/g, "\\_"))}`);
     let player = byUuid[0] || byName[0];
 
     if (byUuid[0] && byName[0] && byUuid[0].id !== byName[0].id) {
