@@ -46,8 +46,20 @@ module.exports = async function handler(req, res) {
       return res.status(404).json({ error: "Minecraft profile has no skin texture" });
     }
 
-    res.setHeader("Cache-Control", "public, s-maxage=60, stale-while-revalidate=300");
-    return res.status(200).json({ skinUrl });
+    const slim = decoded.textures.SKIN.metadata?.model === "slim";
+    const body = { skinUrl, slim };
+
+    // Con ?embed=1 mandamos también el PNG, así el navegador no depende de CORS.
+    if (req.query.embed === "1") {
+      const png = await fetch(skinUrl.replace(/^http:/, "https:"));
+      if (!png.ok) {
+        return res.status(502).json({ error: "Could not download the skin" });
+      }
+      body.texture = "data:image/png;base64," + Buffer.from(await png.arrayBuffer()).toString("base64");
+    }
+
+    res.setHeader("Cache-Control", "public, s-maxage=300, stale-while-revalidate=3600");
+    return res.status(200).json(body);
   } catch (error) {
     console.error("CATTIERS skin texture lookup failed:", error);
     return res.status(502).json({ error: "Could not retrieve Minecraft skin texture" });
