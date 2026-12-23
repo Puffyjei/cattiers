@@ -9,7 +9,7 @@
   const POSES = [
     {body: [14, 24, 0],  head: [-3, -9, 0],  rightArm: [3, 0, -5],    leftArm: [-3, 0, 5]},
     {body: [6, 38, 0],   head: [0, -32, 0],  rightArm: [-95, 0, -42], leftArm: [-10, 0, 7]},
-    {body: [4, -92, 0],  head: [0, 82, 0],   rightArm: [32, 0, 4],    leftArm: [32, 0, -4]}
+    {body: [3, -108, 0], head: [8, 40, 0],   rightArm: [32, 0, 4],    leftArm: [32, 0, -4]}
   ];
 
   // [x, y, ancho, alto, fondo] dentro de la textura de 64x64
